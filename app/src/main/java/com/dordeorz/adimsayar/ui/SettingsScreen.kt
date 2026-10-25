@@ -162,6 +162,7 @@ private enum class SettingsDialog { DailyGoal, WeeklyGoal, Height, Weight, Birth
 private class ReleaseNote(val version: String, @param:ArrayRes val lines: Int)
 
 private val RELEASE_NOTES = listOf(
+    ReleaseNote("0.25.0", R.array.release_notes_0_25_0),
     ReleaseNote("0.24.0", R.array.release_notes_0_24_0),
     ReleaseNote("0.23.1", R.array.release_notes_0_23_1),
     ReleaseNote("0.23.0", R.array.release_notes_0_23_0),
@@ -274,7 +275,7 @@ fun SettingsScreen(state: MainUiState, actions: MainActions) {
                 RadioRow(stringResource(R.string.source_direct), stringResource(R.string.band_hint), selected = state.bandDirectEnabled) {
                     when {
                         state.bandDirectEnabled -> Unit
-                        bandStatus.address != null && bandStatus.hasKey -> scope.launch { actions.onBandDirectChange(true) }
+                        bandStatus.ready -> scope.launch { actions.onBandDirectChange(true) }
                         else -> bandSetup = true
                     }
                 }

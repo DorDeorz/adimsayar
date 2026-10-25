@@ -2,6 +2,16 @@
 
 Her sürümde nelerin eklendiği ve nelerin düzeltildiği, yeniden eskiye. Uygulamada da Ayarlar → Sürüm notları altında, seçilen dilde görülebilir. APK'lar: [Releases](https://github.com/DorDeorz/adimsayar/releases).
 
+## 0.25.0
+
+WearFit Pro saatleri (HK serisi, örneğin HK10 Pro Max / Pro+) doğrudan bağlanıyor (deneysel, henüz gerçek saatte denenmedi). Veritabanı sürümü değişmedi (v8).
+
+- Protokol Gadgetbridge'in MakibesHR3/WearFit koduna dayanıyor: Nordic UART tarzı servis (`6e400002` yazma, `6e400003` bildirim), anahtar ve eşleştirme yok. Saate yalnızca geçmiş isteği (`0x51`) gider; saat, ayar ve firmware komutu gönderilmez.
+- Saatlik adımlar ve nabız örnekleri okunur; bugünün toplamı içinde bulunulan saate eklenir. Saat dakika kaydı vermediği için bu saatler bütünüyle saatten sayılır (`BandFile.hourlyOnly`): o saatte telefon adımı üstüne eklenmez.
+- Kurulum ekranında anahtar adımı bu saatler için atlanabilir. Bağlantı açık tutulmaz; eşitleme her seferinde bağlanıp kopar.
+- Tanılama: `adb logcat -s FitWrenBand:I` servis listesini ve ilk 40 raporu hex olarak yazar.
+- İlk sürüm PR #22'deydi (0.10.1); güncel koda taşındı.
+
 ## 0.24.0
 
 Telefon ve bileklik adımları dakika dakika birleşiyor; gün ekranı kaynağı gösteriyor. Veritabanı sürümü değişmedi (v8).

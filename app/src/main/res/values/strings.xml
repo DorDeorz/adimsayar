@@ -779,6 +779,7 @@
     <string name="band_key_label">Anahtar (32 karakter)</string>
     <string name="band_key_save">Kaydet</string>
     <string name="band_key_saved">Anahtar kaydedildi</string>
+    <string name="band_key_not_needed">HK serisi (WearFit Pro) saatler anahtar istemez. Bu adımı geç, 3. adımda saati seç. Önce WearFit Pro\'nun \"Yakındaki cihazlar\" iznini kapat, yoksa saat ona bağlı kalır.</string>
     <string name="band_key_invalid">Anahtar 32 karakter olmalı (0-9, a-f)</string>
     <string name="band_step_device">Bileklik</string>
     <string name="band_device_none">Henüz bileklik seçilmedi.</string>
@@ -1339,6 +1340,9 @@
     <string name="onboarding_permission_button">İzin ver</string>
     <string name="onboarding_next">İleri</string>
     <string name="onboarding_start">Başla</string>
+    <string-array name="release_notes_0_25_0">
+        <item>Deneysel: HK serisi WearFit Pro saatleri (örneğin HK10 Pro+) doğrudan bağlanabiliyor. Anahtar gerekmez; saatten saatlik adım ve nabız geçmişi okunur.</item>
+    </string-array>
     <string-array name="release_notes_0_24_0">
         <item>Telefon ve bileklik adımları artık dakika dakika birleşiyor: bileklik takılıyken bilekliğin, çıkarınca telefonun adımları sayılır. Gün ekranında saat saat hangi adımın bileklikten, hangisinin telefondan geldiği ve bilekliğin ne kadar takılı kaldığı görünür</item>
     </string-array>

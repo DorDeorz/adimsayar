@@ -778,6 +778,7 @@
     <string name="band_key_label">Clave (32 caracteres)</string>
     <string name="band_key_save">Guardar</string>
     <string name="band_key_saved">Clave guardada</string>
+    <string name="band_key_not_needed">Los relojes de la serie HK (WearFit Pro) no necesitan clave. Salta este paso y elige el reloj en el paso 3. Antes quita a WearFit Pro el permiso \"Dispositivos cercanos\"; si no, el reloj sigue conectado a ella.</string>
     <string name="band_key_invalid">La clave debe tener 32 caracteres (0-9, a-f)</string>
     <string name="band_step_device">Pulsera</string>
     <string name="band_device_none">Aún no has elegido una pulsera.</string>
@@ -1338,6 +1339,9 @@
     <string name="onboarding_permission_button">Permitir</string>
     <string name="onboarding_next">Siguiente</string>
     <string name="onboarding_start">Empezar</string>
+    <string-array name="release_notes_0_25_0">
+        <item>Experimental: los relojes WearFit Pro de la serie HK (por ejemplo HK10 Pro+) pueden conectarse directamente. No hace falta clave; se leen del reloj los pasos por hora y el historial de pulso.</item>
+    </string-array>
     <string-array name="release_notes_0_24_0">
         <item>Los pasos del teléfono y de la pulsera ahora se combinan minuto a minuto: mientras llevas la pulsera cuentan sus pasos, y cuando te la quitas, los del teléfono. La vista del día muestra hora por hora qué pasos vinieron de la pulsera y cuáles del teléfono, y cuánto tiempo llevaste la pulsera</item>
     </string-array>

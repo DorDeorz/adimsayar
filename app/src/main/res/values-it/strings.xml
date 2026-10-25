@@ -778,6 +778,7 @@
     <string name="band_key_label">Chiave (32 caratteri)</string>
     <string name="band_key_save">Salva</string>
     <string name="band_key_saved">Chiave salvata</string>
+    <string name="band_key_not_needed">Gli orologi della serie HK (WearFit Pro) non richiedono una chiave. Salta questo passaggio e scegli l\'orologio al passaggio 3. Prima togli a WearFit Pro il permesso \"Dispositivi nelle vicinanze\", altrimenti l\'orologio resta collegato all\'app.</string>
     <string name="band_key_invalid">La chiave deve avere 32 caratteri (0-9, a-f)</string>
     <string name="band_step_device">Braccialetto</string>
     <string name="band_device_none">Nessun braccialetto scelto.</string>
@@ -1338,6 +1339,9 @@
     <string name="onboarding_permission_button">Consenti</string>
     <string name="onboarding_next">Avanti</string>
     <string name="onboarding_start">Inizia</string>
+    <string-array name="release_notes_0_25_0">
+        <item>Sperimentale: gli orologi WearFit Pro della serie HK (ad esempio HK10 Pro+) possono collegarsi direttamente. Non serve una chiave; dall\'orologio si leggono i passi orari e lo storico del battito.</item>
+    </string-array>
     <string-array name="release_notes_0_24_0">
         <item>I passi del telefono e della fascia ora si uniscono minuto per minuto: mentre indossi la fascia contano i suoi passi, quando la togli quelli del telefono. La vista del giorno mostra ora per ora quali passi vengono dalla fascia e quali dal telefono, e per quanto tempo hai indossato la fascia</item>
     </string-array>

@@ -16,6 +16,7 @@ import com.dordeorz.adimsayar.band.HuamiFaceUpload
 import com.dordeorz.adimsayar.band.BandResult
 import com.dordeorz.adimsayar.band.XiaomiBand
 import com.dordeorz.adimsayar.band.XiaomiCrypto
+import com.dordeorz.adimsayar.band.WearFitBand
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Instant
@@ -24,7 +25,13 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
-class BandStatus(val enabled: Boolean, val address: String?, val name: String?, val hasKey: Boolean, val lastSyncMs: Long, val lastResult: BandResult?)
+class BandStatus(val enabled: Boolean, val address: String?, val name: String?, val hasKey: Boolean, val lastSyncMs: Long, val lastResult: BandResult?) {
+
+    /** WearFit watches connect without a key. */
+    val needsKey: Boolean get() = BandModels.find(name)?.needsKey ?: true
+
+    val ready: Boolean get() = address != null && (hasKey || !needsKey)
+}
 
 object BandDirect {
 
@@ -38,6 +45,7 @@ object BandDirect {
     private const val KEY_NEXT_APP = "band_direct_next_app"
     private const val KEY_NEXT_JOB = "band_direct_next_job"
     private const val KEY_HUAMI_SINCE = "band_direct_huami_since"
+    private const val KEY_WEARFIT_SINCE = "band_direct_wearfit_since"
     private const val KEY_FAMILY = "band_direct_family"
     private const val HUAMI_FIRST_DAYS = 7L
     private const val APP_INTERVAL_MS = 5 * 60 * 1000L
@@ -80,7 +88,10 @@ object BandDirect {
             putString(KEY_ADDRESS, address)
             putString(KEY_NAME, name ?: if (same) p.getString(KEY_NAME, null) else null)
             remove(KEY_LAST_RESULT)
-            if (!same) remove(KEY_HUAMI_SINCE)
+            if (!same) {
+                remove(KEY_HUAMI_SINCE)
+                remove(KEY_WEARFIT_SINCE)
+            }
             when {
                 family != null -> putString(KEY_FAMILY, family.name)
                 !same -> remove(KEY_FAMILY)
@@ -118,7 +129,9 @@ object BandDirect {
     suspend fun sync(context: Context, source: ReadSource, force: Boolean = false): BandResult? {
         val p = prefs(context)
         val address = p.getString(KEY_ADDRESS, null) ?: return null
-        val secret = p.getString(KEY_SECRET, null)?.let { XiaomiCrypto.parseKey(it) } ?: return null
+        val model = model(context)
+        val secret = p.getString(KEY_SECRET, null)?.let { XiaomiCrypto.parseKey(it) }
+        if (secret == null && model?.needsKey != false) return null
         val foreground = source == ReadSource.App
         val now = System.currentTimeMillis()
         if (!force && now < p.getLong(if (foreground) KEY_NEXT_APP else KEY_NEXT_JOB, 0L)) return null
@@ -133,10 +146,20 @@ object BandDirect {
             val saver = BandSaver(context)
             val save = saver::save
             val name = p.getString(KEY_NAME, null)
-            val model = model(context)
             val result: BandResult
             val summary: String
-            if (model?.family == BandFamily.Huami) {
+            if (model?.family == BandFamily.WearFit) {
+                // The watch may send running day totals, so always read from the start of a day.
+                val today = LocalDate.now()
+                val since = p.getString(KEY_WEARFIT_SINCE, null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                    ?: today.minusDays(HUAMI_FIRST_DAYS)
+                val band = WearFitBand(context, address, since.atStartOfDay())
+                result = band.sync(save)
+                if (result == BandResult.Ok) p.edit { putString(KEY_WEARFIT_SINCE, today.toString()) }
+                summary = band.summary
+            } else if (secret == null) {
+                return record(context, source, BandResult.AuthFailed)
+            } else if (model?.family == BandFamily.Huami) {
                 val since = p.getLong(KEY_HUAMI_SINCE, 0L).takeIf { it > 0L }
                     ?: LocalDate.now().minusDays(HUAMI_FIRST_DAYS).atStartOfDay(ZoneId.systemDefault()).toEpochSecond()
                 val band = HuamiBand(context, address, model, secret, since)
@@ -204,7 +227,9 @@ object BandDirect {
                 BandHealth.saveMinutes(context, file.minutes)
             } else {
                 StepRepository.get(context).saveBandHours(file.source.epochSeconds, hourly(file))
-                StepRepository.get(context).saveBandMinutes(file.minutes.filter { it.worn }.map { it.epochSeconds to it.steps })
+                if (!file.hourlyOnly) {
+                    StepRepository.get(context).saveBandMinutes(file.minutes.filter { it.worn }.map { it.epochSeconds to it.steps })
+                }
                 BandHealth.saveMinutes(context, file.minutes)
             }
             files++

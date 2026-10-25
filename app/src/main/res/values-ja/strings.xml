@@ -778,6 +778,7 @@
     <string name="band_key_label">キー(32 文字)</string>
     <string name="band_key_save">保存</string>
     <string name="band_key_saved">キーを保存しました</string>
+    <string name="band_key_not_needed">HK シリーズ (WearFit Pro) の時計にキーは不要です。この手順を飛ばし、手順 3 で時計を選んでください。先に WearFit Pro の「付近のデバイス」権限をオフにしてください。オンのままだと時計がそちらに接続されたままになります。</string>
     <string name="band_key_invalid">キーは 32 文字(0-9、a-f)にしてください</string>
     <string name="band_step_device">バンド</string>
     <string name="band_device_none">まだバンドが選択されていません。</string>
@@ -1338,6 +1339,9 @@
     <string name="onboarding_permission_button">許可する</string>
     <string name="onboarding_next">次へ</string>
     <string name="onboarding_start">はじめる</string>
+    <string-array name="release_notes_0_25_0">
+        <item>試験的: HK シリーズの WearFit Pro 時計 (例: HK10 Pro+) を直接接続できます。キーは不要で、時計から 1 時間ごとの歩数と心拍履歴を読み取ります。</item>
+    </string-array>
     <string-array name="release_notes_0_24_0">
         <item>スマホとバンドの歩数を1分ごとに統合するようになりました。バンド装着中はバンドの歩数、外している間はスマホの歩数を数えます。日の画面で、1時間ごとにどの歩数がバンドとスマホから来たか、バンドを着けていた時間が表示されます</item>
     </string-array>

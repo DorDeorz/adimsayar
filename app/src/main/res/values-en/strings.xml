@@ -778,6 +778,7 @@
     <string name="band_key_label">Key (32 characters)</string>
     <string name="band_key_save">Save</string>
     <string name="band_key_saved">Key saved</string>
+    <string name="band_key_not_needed">HK series (WearFit Pro) watches need no key. Skip this step and pick the watch in step 3. First turn off the \"Nearby devices\" permission of WearFit Pro, otherwise the watch stays connected to it.</string>
     <string name="band_key_invalid">The key must be 32 characters (0-9, a-f)</string>
     <string name="band_step_device">Band</string>
     <string name="band_device_none">No band selected yet.</string>
@@ -1338,6 +1339,9 @@
     <string name="onboarding_permission_button">Allow</string>
     <string name="onboarding_next">Next</string>
     <string name="onboarding_start">Start</string>
+    <string-array name="release_notes_0_25_0">
+        <item>Experimental: HK series WearFit Pro watches (for example HK10 Pro+) can connect directly. No key is needed; hourly steps and heart rate history are read from the watch.</item>
+    </string-array>
     <string-array name="release_notes_0_24_0">
         <item>Phone and band steps now merge minute by minute: while the band is worn its steps count, when it is off the phone’s do. The day view shows hour by hour which steps came from the band and which from the phone, and how long the band was worn</item>
     </string-array>

@@ -1,0 +1,1 @@
+Deneysel: HK serisi WearFit Pro saatleri (örneğin HK10 Pro Max / Pro+) doğrudan bağlanabiliyor. Anahtar gerekmez; saatten saatlik adım ve nabız geçmişi okunur.

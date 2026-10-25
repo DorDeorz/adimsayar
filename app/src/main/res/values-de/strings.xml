@@ -778,6 +778,7 @@
     <string name="band_key_label">Schlüssel (32 Zeichen)</string>
     <string name="band_key_save">Speichern</string>
     <string name="band_key_saved">Schlüssel gespeichert</string>
+    <string name="band_key_not_needed">Uhren der HK-Serie (WearFit Pro) brauchen keinen Schlüssel. Überspringe diesen Schritt und wähle die Uhr in Schritt 3. Entziehe WearFit Pro vorher die Berechtigung \"Geräte in der Nähe\", sonst bleibt die Uhr damit verbunden.</string>
     <string name="band_key_invalid">Der Schlüssel muss 32 Zeichen lang sein (0-9, a-f)</string>
     <string name="band_step_device">Band</string>
     <string name="band_device_none">Noch kein Band ausgewählt.</string>
@@ -1338,6 +1339,9 @@
     <string name="onboarding_permission_button">Erlauben</string>
     <string name="onboarding_next">Weiter</string>
     <string name="onboarding_start">Los geht\'s</string>
+    <string-array name="release_notes_0_25_0">
+        <item>Experimentell: Uhren der HK-Serie mit WearFit Pro (zum Beispiel HK10 Pro+) lassen sich direkt verbinden. Kein Schlüssel nötig; stündliche Schritte und Herzfrequenzverlauf werden von der Uhr gelesen.</item>
+    </string-array>
     <string-array name="release_notes_0_24_0">
         <item>Telefon- und Bandschritte werden jetzt Minute für Minute zusammengeführt: Solange das Band getragen wird, zählen seine Schritte, sonst die des Telefons. Die Tagesansicht zeigt Stunde für Stunde, welche Schritte vom Band und welche vom Telefon kamen und wie lange das Band getragen wurde</item>
     </string-array>

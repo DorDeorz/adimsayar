@@ -1,0 +1,1 @@
+Experimental: HK series WearFit Pro watches (for example HK10 Pro Max / Pro+) can connect directly. No key is needed; hourly steps and heart rate history are read from the watch.

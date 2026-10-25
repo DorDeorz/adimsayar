@@ -778,6 +778,7 @@
     <string name="band_key_label">密钥(32 个字符)</string>
     <string name="band_key_save">保存</string>
     <string name="band_key_saved">密钥已保存</string>
+    <string name="band_key_not_needed">HK 系列 (WearFit Pro) 手表无需密钥。跳过此步骤，在第 3 步选择手表。请先关闭 WearFit Pro 的“附近设备”权限，否则手表会一直连接到它。</string>
     <string name="band_key_invalid">密钥必须为 32 个字符(0-9、a-f)</string>
     <string name="band_step_device">手环</string>
     <string name="band_device_none">尚未选择手环。</string>
@@ -1338,6 +1339,9 @@
     <string name="onboarding_permission_button">允许</string>
     <string name="onboarding_next">下一步</string>
     <string name="onboarding_start">开始</string>
+    <string-array name="release_notes_0_25_0">
+        <item>实验性：HK 系列 WearFit Pro 手表（例如 HK10 Pro+）可以直接连接。无需密钥，会从手表读取每小时步数和心率记录。</item>
+    </string-array>
     <string-array name="release_notes_0_24_0">
         <item>手机和手环的步数现在按分钟合并：佩戴手环时计手环步数，摘下时计手机步数。日视图按小时显示哪些步数来自手环、哪些来自手机，以及手环佩戴了多久</item>
     </string-array>

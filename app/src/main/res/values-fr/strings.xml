@@ -778,6 +778,7 @@
     <string name="band_key_label">Clé (32 caractères)</string>
     <string name="band_key_save">Enregistrer</string>
     <string name="band_key_saved">Clé enregistrée</string>
+    <string name="band_key_not_needed">Les montres de la série HK (WearFit Pro) n\'ont pas besoin de clé. Passe cette étape et choisis la montre à l\'étape 3. Retire d\'abord à WearFit Pro l\'autorisation \"Appareils à proximité\", sinon la montre reste connectée à l\'application.</string>
     <string name="band_key_invalid">La clé doit faire 32 caractères (0-9, a-f)</string>
     <string name="band_step_device">Bracelet</string>
     <string name="band_device_none">Aucun bracelet choisi pour l\'instant.</string>
@@ -1338,6 +1339,9 @@
     <string name="onboarding_permission_button">Autoriser</string>
     <string name="onboarding_next">Suivant</string>
     <string name="onboarding_start">Commencer</string>
+    <string-array name="release_notes_0_25_0">
+        <item>Expérimental : les montres WearFit Pro de la série HK (par exemple HK10 Pro+) peuvent se connecter directement. Aucune clé n\'est nécessaire ; les pas par heure et l\'historique du pouls sont lus depuis la montre.</item>
+    </string-array>
     <string-array name="release_notes_0_24_0">
         <item>Les pas du téléphone et du bracelet sont désormais fusionnés minute par minute : quand le bracelet est porté ses pas comptent, sinon ceux du téléphone. La vue du jour montre heure par heure quels pas viennent du bracelet et lesquels du téléphone, et combien de temps le bracelet a été porté</item>
     </string-array>
