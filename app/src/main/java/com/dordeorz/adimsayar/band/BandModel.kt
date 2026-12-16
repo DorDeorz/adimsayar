@@ -105,7 +105,11 @@ object BandModels {
         huami("Amazfit T-Rex", BandShape.RoundWatch, "^Amazfit T-Rex$", sampleSize = 8),
         huami("Amazfit Verge Lite", BandShape.RoundWatch, "^Amazfit Verge L$"),
         huami("Zepp E", BandShape.RoundWatch, "^Zepp E$", sampleSize = 8),
-        BandModel("WearFit Pro (HK)", BandShape.SquareWatch, BandLink.Ble, false, Regex("^HK.*"), BandFamily.WearFit),
+        // The watch's calling part shows up as a second Bluetooth device named "… Call"; no data comes from it.
+        BandModel(
+            "WearFit Pro (HK)", BandShape.SquareWatch, BandLink.Ble, false,
+            Regex("^HK(?!.*\\bcall$).*", RegexOption.IGNORE_CASE), BandFamily.WearFit,
+        ),
     )
 
     /** Used for a band whose key came from the Zepp account before its Bluetooth name is known. */

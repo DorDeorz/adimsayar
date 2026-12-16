@@ -46,6 +46,7 @@ object BandDirect {
     private const val KEY_NEXT_JOB = "band_direct_next_job"
     private const val KEY_HUAMI_SINCE = "band_direct_huami_since"
     private const val KEY_WEARFIT_SINCE = "band_direct_wearfit_since"
+    private const val KEY_WEARFIT_CLEANED = "band_direct_wearfit_cleaned"
     private const val KEY_FAMILY = "band_direct_family"
     private const val HUAMI_FIRST_DAYS = 7L
     private const val APP_INTERVAL_MS = 5 * 60 * 1000L
@@ -149,13 +150,21 @@ object BandDirect {
             val result: BandResult
             val summary: String
             if (model?.family == BandFamily.WearFit) {
-                // The watch may send running day totals, so always read from the start of a day.
+                if (!p.getBoolean(KEY_WEARFIT_CLEANED, false)) {
+                    if (StepRepository.get(context).dropOldWearFitHours() > 0) remerge(context)
+                    p.edit {
+                        putBoolean(KEY_WEARFIT_CLEANED, true)
+                        remove(KEY_WEARFIT_SINCE)
+                    }
+                }
+                // The watch sends running day totals, so always read from the start of a day, and read
+                // yesterday again so its last hours are complete.
                 val today = LocalDate.now()
                 val since = p.getString(KEY_WEARFIT_SINCE, null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
                     ?: today.minusDays(HUAMI_FIRST_DAYS)
                 val band = WearFitBand(context, address, since.atStartOfDay())
                 result = band.sync(save)
-                if (result == BandResult.Ok) p.edit { putString(KEY_WEARFIT_SINCE, today.toString()) }
+                if (result == BandResult.Ok) p.edit { putString(KEY_WEARFIT_SINCE, today.minusDays(1).toString()) }
                 summary = band.summary
             } else if (secret == null) {
                 return record(context, source, BandResult.AuthFailed)

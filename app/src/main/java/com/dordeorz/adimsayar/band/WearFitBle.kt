@@ -16,7 +16,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDateTime
-import java.time.ZoneId
 import java.util.UUID
 
 /**
@@ -34,7 +33,7 @@ class WearFitBand(
     private sealed interface Event {
         data class Connection(val connected: Boolean) : Event
         data class Services(val ok: Boolean) : Event
-        data object Written : Event
+        data class Written(val ok: Boolean) : Event
         data class Changed(val uuid: UUID, val value: ByteArray) : Event
     }
 
@@ -54,11 +53,11 @@ class WearFitBand(
         }
 
         override fun onCharacteristicWrite(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, status: Int) {
-            events.trySend(Event.Written)
+            events.trySend(Event.Written(status == BluetoothGatt.GATT_SUCCESS))
         }
 
         override fun onDescriptorWrite(gatt: BluetoothGatt, descriptor: BluetoothGattDescriptor, status: Int) {
-            events.trySend(Event.Written)
+            events.trySend(Event.Written(status == BluetoothGatt.GATT_SUCCESS))
         }
 
         override fun onCharacteristicChanged(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray) {
@@ -115,7 +114,8 @@ class WearFitBand(
         gatt.setCharacteristicNotification(report, true)
         report.getDescriptor(CCCD)?.let { descriptor ->
             if (!writeDescriptor(descriptor)) return BandResult.ConnectFailed
-            withTimeoutOrNull(STEP_TIMEOUT_MS) { next<Event.Written>() } ?: return BandResult.Timeout
+            val written = withTimeoutOrNull(STEP_TIMEOUT_MS) { next<Event.Written>() } ?: return BandResult.Timeout
+            if (!written.ok) return BandResult.ConnectFailed
         }
 
         val session = WearFitSession()
@@ -126,9 +126,9 @@ class WearFitBand(
             val event = withTimeoutOrNull(if (heard) IDLE_MS else STEP_TIMEOUT_MS) { events.receive() } ?: break
             when (event) {
                 is Event.Changed -> if (event.uuid == CHAR_REPORT) {
-                    heard = true
                     if (session.reports < LOG_REPORTS) Log.i(XiaomiBand.TAG, "wearfit report " + event.value.joinToString("") { "%02x".format(it) })
                     session.onReport(event.value)
+                    if (session.hasData || session.todayTotal != null) heard = true
                 }
                 is Event.Connection -> if (!event.connected) {
                     if (!heard) return BandResult.ConnectFailed
@@ -140,7 +140,7 @@ class WearFitBand(
         summary = session.summary
         if (!heard) return BandResult.Timeout
         val minutes = session.minutes()
-        if (minutes.isNotEmpty()) store(BandFile(XiaomiFileId(since.atZone(ZoneId.systemDefault()).toEpochSecond(), 0, 0, 0), minutes, hourlyOnly = true))
+        if (minutes.isNotEmpty()) store(BandFile(XiaomiFileId(FILE_ID, 0, 0, 0), minutes, hourlyOnly = true))
         return BandResult.Ok
     }
 
@@ -188,6 +188,11 @@ class WearFitBand(
     }
 
     companion object {
+        /**
+         * One fixed file id for all WearFit hours: each sync overwrites the hours it reads, so a corrected
+         * value replaces the old one (band hours keep the largest copy per hour across file ids).
+         */
+        const val FILE_ID = 1L
         private val CHAR_CONTROL = UUID.fromString("6e400002-b5a3-f393-e0a9-e50e24dcca9e")
         private val CHAR_REPORT = UUID.fromString("6e400003-b5a3-f393-e0a9-e50e24dcca9e")
         private val CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
@@ -197,6 +202,6 @@ class WearFitBand(
         private const val SETTLE_MS = 600L
         private const val DISCOVER_TIMEOUT_MS = 6_000L
         private const val DISCOVER_TRIES = 3
-        private const val LOG_REPORTS = 40
+        private const val LOG_REPORTS = 400
     }
 }

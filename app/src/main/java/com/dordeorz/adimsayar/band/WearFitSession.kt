@@ -1,9 +1,7 @@
 package com.dordeorz.adimsayar.band
 
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
-import kotlin.math.abs
 
 /**
  * WearFit protocol (WearFit Pro watches such as the HK series, and the Makibes HR3), ported from
@@ -14,7 +12,8 @@ class WearFitSession(private val zone: ZoneId = ZoneId.systemDefault(), private 
 
     /** Step value per watch hour (start of the hour), as the watch sends it. */
     private val stepSamples = sortedMapOf<LocalDateTime, Int>()
-    private val heartSamples = ArrayList<BandMinute>()
+    /** Heart rate per minute (epoch seconds), so a report sent twice counts once. */
+    private val heartSamples = sortedMapOf<Long, BandMinute>()
 
     /** Today's total from the fitness report, if one arrived. */
     var todayTotal: Int? = null
@@ -49,25 +48,27 @@ class WearFitSession(private val zone: ZoneId = ZoneId.systemDefault(), private 
             SUB_HEART -> if (args.size >= 6) {
                 val time = time(args, 0, withMinute = true) ?: return
                 val heart = u(args[5])
-                if (heart in 30..220) heartSamples += BandMinute(time.atZone(zone).toEpochSecond(), 0, heart)
+                if (heart in 30..220) {
+                    val epoch = time.atZone(zone).toEpochSecond()
+                    heartSamples[epoch] = BandMinute(epoch, 0, heart)
+                }
             }
         }
     }
 
     /**
-     * Steps per hour. Gadgetbridge reads the step value as the day's running total at that hour;
-     * a day whose values go down is read as per-hour counts instead. Today's total from the
-     * fitness report tops up the current hour, so the count is live even before the hour closes.
+     * Steps per hour. The watch sends each hour's value as the day's running total (seen on an HK10 Pro Max:
+     * 491, 1378, … 7142, then 7142 again for the quiet hours). A value below the one before means the
+     * total started again, so that value counts as it is. Today's total from the fitness report tops up
+     * the current hour, so the count is live even before the hour closes.
      */
     fun hours(): Map<LocalDateTime, Long> {
         val result = HashMap<LocalDateTime, Long>()
         for ((_, samples) in stepSamples.entries.groupBy { it.key.toLocalDate() }) {
-            val values = samples.map { it.value }
-            val cumulative = values.zipWithNext().all { (a, b) -> b >= a } && !perHour(samples.first().key.toLocalDate(), values)
             var previous = 0
             for ((hour, value) in samples) {
-                val steps = if (cumulative) value - previous else value
-                if (cumulative) previous = value
+                val steps = if (value >= previous) value - previous else value
+                previous = value
                 if (steps > 0) result[hour] = steps.toLong()
             }
         }
@@ -79,16 +80,9 @@ class WearFitSession(private val zone: ZoneId = ZoneId.systemDefault(), private 
         return result
     }
 
-    /** With today's total known, rising values that add up to it are per-hour counts, not a running total. */
-    private fun perHour(day: LocalDate, values: List<Int>): Boolean {
-        val total = todayTotal ?: return false
-        if (day != now().toLocalDate() || values.size < 2) return false
-        return abs(values.sum() - total) <= maxOf(10, total / 100)
-    }
-
     fun minutes(): List<BandMinute> {
         val steps = hours().map { (hour, steps) -> BandMinute(hour.atZone(zone).toEpochSecond(), steps.toInt(), 0) }
-        return (steps + heartSamples).sortedBy { it.epochSeconds }
+        return (steps + heartSamples.values).sortedBy { it.epochSeconds }
     }
 
     val hasData: Boolean get() = stepSamples.isNotEmpty() || heartSamples.isNotEmpty() || (todayTotal ?: 0) > 0

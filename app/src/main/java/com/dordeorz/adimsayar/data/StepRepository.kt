@@ -17,6 +17,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.LocalDateTime
+import java.time.LocalTime
 
 data class DaySteps(val date: LocalDate, val steps: Long)
 
@@ -85,6 +86,22 @@ class StepRepository private constructor(private val context: Context) {
 
     suspend fun saveBandHours(file: Long, hours: Map<LocalDateTime, Long>) =
         dao.upsertBandHours(hours.map { (hour, steps) -> BandHour(hour.toString(), file, steps) })
+
+    /**
+     * The 0.25.0 test build stored WearFit hours under the request's start (a local midnight) and could
+     * store running totals as hourly steps. Those rows reach two or more days past their file's day;
+     * a band's own day file never does, so only they are removed. Returns the number of rows removed.
+     */
+    suspend fun dropOldWearFitHours(zone: ZoneId = ZoneId.systemDefault()): Int {
+        val from = LocalDate.now(zone).minusDays(OLD_WEARFIT_DAYS)
+        var removed = 0
+        for (file in dao.bandHourFiles(from.atStartOfDay().toString())) {
+            val start = Instant.ofEpochSecond(file).atZone(zone)
+            if (start.toLocalTime() != LocalTime.MIDNIGHT) continue
+            removed += dao.deleteBandHours(file, start.toLocalDate().plusDays(2).atStartOfDay().toString())
+        }
+        return removed
+    }
 
     /**
      * Band steps per hour: the minute rows and the hourly table, the larger per hour (see
@@ -195,6 +212,7 @@ class StepRepository private constructor(private val context: Context) {
     companion object {
         const val COUNTER_PREFS = "counter"
         const val MINUTE_DAYS = 90L
+        private const val OLD_WEARFIT_DAYS = 60L
         private const val CSV_HEADER = "tarih,adim,su_ml,kilo_kg,uyku_dk"
         private const val KEY_COUNTER = "counter"
         private const val KEY_ELAPSED = "elapsed_ms"

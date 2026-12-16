@@ -4,12 +4,15 @@ Her sürümde nelerin eklendiği ve nelerin düzeltildiği, yeniden eskiye. Uygu
 
 ## 0.25.0
 
-WearFit Pro saatleri (HK serisi, örneğin HK10 Pro Max / Pro+) doğrudan bağlanıyor (deneysel, henüz gerçek saatte denenmedi). Veritabanı sürümü değişmedi (v8).
+WearFit Pro saatleri (HK serisi, örneğin HK10 Pro Max / Pro+) doğrudan bağlanıyor (deneysel, HK10 Pro Max ile denendi). Veritabanı sürümü değişmedi (v8).
 
 - Protokol Gadgetbridge'in MakibesHR3/WearFit koduna dayanıyor: Nordic UART tarzı servis (`6e400002` yazma, `6e400003` bildirim), anahtar ve eşleştirme yok. Saate yalnızca geçmiş isteği (`0x51`) gider; saat, ayar ve firmware komutu gönderilmez.
 - Saatlik adımlar ve nabız örnekleri okunur; bugünün toplamı içinde bulunulan saate eklenir. Saat dakika kaydı vermediği için bu saatler bütünüyle saatten sayılır (`BandFile.hourlyOnly`): o saatte telefon adımı üstüne eklenmez.
+- Saat adımı günün birikmiş toplamı olarak gönderiyor (HK10 Pro Max'te görüldü: 491, 1378, … 7142). Her saat bir öncekinden farkı alır; toplam düşerse yeniden başlamış sayılır. Tüm WearFit saatleri tek dosya kimliğiyle (`WearFitBand.FILE_ID`) yazılır, böylece her eşitleme okuduğu saatlerin üstüne yazar; dün de yeniden okunur.
+- İlk test sürümünün yazdığı hatalı saatler (gün başı dosya kimliğiyle, dosya gününden 2+ gün sonrası) bir kez silinir ve son 7 gün yeniden okunur.
+- Saatin arama kısmı ("… Call" adlı ikinci Bluetooth cihazı) listede gösterilmez; HK adları büyük/küçük harf ayırmadan tanınır.
 - Kurulum ekranında anahtar adımı bu saatler için atlanabilir. Bağlantı açık tutulmaz; eşitleme her seferinde bağlanıp kopar.
-- Tanılama: `adb logcat -s FitWrenBand:I` servis listesini ve ilk 40 raporu hex olarak yazar.
+- Tanılama: `adb logcat -s FitWrenBand:I` servis listesini ve raporları hex olarak yazar.
 - İlk sürüm PR #22'deydi (0.10.1); güncel koda taşındı.
 
 ## 0.24.0
