@@ -124,6 +124,11 @@ class WearFitBand(
      * reconnects cheaply; [waitConnected] then waits for it.
      */
     fun connect(autoConnect: Boolean): BandResult {
+        gatt?.let {
+            runCatching { it.disconnect() }
+            runCatching { it.close() }
+        }
+        gatt = null
         val manager = context.getSystemService(BluetoothManager::class.java) ?: return BandResult.BluetoothOff
         val adapter = manager.adapter ?: return BandResult.BluetoothOff
         if (!adapter.isEnabled) return BandResult.BluetoothOff
@@ -203,7 +208,7 @@ class WearFitBand(
         val minutes = session.minutes()
         // Zero-step reports still replace the hours they cover, so old values there go away.
         if (minutes.isNotEmpty() || session.stepRange() != null) {
-            store(BandFile(XiaomiFileId(FILE_ID, 0, 0, 0), minutes, hourlyOnly = true, replaceRange = session.stepRange()))
+            store(BandFile(XiaomiFileId(fileId(address), 0, 0, 0), minutes, hourlyOnly = true, replaceRange = session.stepRange()))
         }
         BandResult.Ok
     }
@@ -277,11 +282,16 @@ class WearFitBand(
     }
 
     companion object {
+        /** The file id the first builds stored every WearFit watch under; see [fileId]. */
+        const val OLD_FILE_ID = 1L
+
         /**
-         * One fixed file id for all WearFit hours: each sync overwrites the hours it reads, so a corrected
-         * value replaces the old one (band hours keep the largest copy per hour across file ids).
+         * One fixed file id per watch: each sync overwrites the hours it reads, so a corrected value
+         * replaces the old one, and a second WearFit watch keeps its own rows (band hours keep the
+         * largest copy per hour across file ids). Small numbers, far below the epoch-second ids of
+         * Xiaomi day files.
          */
-        const val FILE_ID = 1L
+        fun fileId(address: String): Long = 2L + (address.uppercase().hashCode().toLong() and 0xFFFF)
         private val CHAR_CONTROL = UUID.fromString("6e400002-b5a3-f393-e0a9-e50e24dcca9e")
         private val CHAR_REPORT = UUID.fromString("6e400003-b5a3-f393-e0a9-e50e24dcca9e")
         private val CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")

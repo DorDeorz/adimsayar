@@ -56,6 +56,7 @@ object BandDirect {
     private const val KEY_HUAMI_SINCE = "band_direct_huami_since"
     private const val KEY_WEARFIT_SINCE = "band_direct_wearfit_since"
     private const val KEY_WEARFIT_CLEANED = "band_direct_wearfit_cleaned_2"
+    private const val KEY_WEARFIT_OWN_FILE = "band_direct_wearfit_own_file"
     private const val KEY_FAMILY = "band_direct_family"
     private const val KEY_SAVED = "band_direct_saved"
     private const val HUAMI_FIRST_DAYS = 7L
@@ -255,12 +256,17 @@ object BandDirect {
                 val today = LocalDate.now()
                 val since = p.getString(KEY_WEARFIT_SINCE, null)?.takeIf { cleaned }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
                     ?: today.minusDays(HUAMI_FIRST_DAYS)
-                val band = WearFitLive.use { it } ?: WearFitBand(context, address)
-                result = if (band.alive) {
-                    band.history(since.atStartOfDay(), save).also { Log.i(XiaomiBand.TAG, "wearfit live sync: $it ${band.summary}") }
-                } else {
-                    band.sync(since.atStartOfDay(), save)
+                if (!p.getBoolean(KEY_WEARFIT_OWN_FILE, false)) {
+                    // Hours stored under the shared id of the first builds become this watch's.
+                    StepRepository.get(context).moveBandFile(WearFitBand.OLD_FILE_ID, WearFitBand.fileId(address))
+                    p.edit { putBoolean(KEY_WEARFIT_OWN_FILE, true) }
                 }
+                val live = WearFitLive.use { band ->
+                    band.history(since.atStartOfDay(), save).also { Log.i(XiaomiBand.TAG, "wearfit live sync: $it ${band.summary}") }
+                }
+                val band = WearFitBand(context, address)
+                // A link that dropped just now fails the read: connect once instead.
+                result = if (live == BandResult.Ok) live else band.sync(since.atStartOfDay(), save)
                 if (result == BandResult.Ok) {
                     if (!cleaned) {
                         StepRepository.get(context).dropOldWearFitHours()

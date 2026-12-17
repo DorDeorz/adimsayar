@@ -322,6 +322,18 @@ abstract class DailyStepsDao {
     @Query("DELETE FROM band_hours WHERE file = :file AND hour >= :from AND hour < :until")
     abstract suspend fun deleteBandHours(file: Long, from: String, until: String): Int
 
+    @Transaction
+    open suspend fun moveBandFile(from: Long, to: Long) {
+        moveBandRows(from, to)
+        deleteBandFile(from)
+    }
+
+    @Query("UPDATE OR IGNORE band_hours SET file = :to WHERE file = :from")
+    abstract suspend fun moveBandRows(from: Long, to: Long)
+
+    @Query("DELETE FROM band_hours WHERE file = :file")
+    abstract suspend fun deleteBandFile(file: Long)
+
     /** Replaces [file]'s hours in [from, until) with [hours] in one transaction, so a failed write keeps the old ones. */
     @Transaction
     open suspend fun replaceBandHours(file: Long, from: String, until: String, hours: List<BandHour>) {

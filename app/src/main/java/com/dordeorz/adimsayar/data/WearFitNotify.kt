@@ -2,6 +2,7 @@ package com.dordeorz.adimsayar.data
 
 import android.content.Context
 import android.util.Log
+import com.dordeorz.adimsayar.band.BandResult
 import com.dordeorz.adimsayar.band.WearFitBand
 import com.dordeorz.adimsayar.band.WearFitSession
 import com.dordeorz.adimsayar.band.XiaomiBand
@@ -24,6 +25,7 @@ object WearFitNotify {
 
     fun notify(context: Context, packageName: String, title: String, body: String) {
         val text = if (title.isEmpty()) body else if (body.isEmpty()) title else "$title: $body"
+        if (WearFitSession.plain(text).isEmpty()) return
         send(context, WearFitSession.notification(WearFitSession.source(packageName), text))
     }
 
@@ -36,9 +38,13 @@ object WearFitNotify {
         val address = BandDirect.status(app).address ?: return
         scope.launch {
             val result = runCatching {
-                BandDirect.withLink { WearFitLive.use { it.write(pieces) } ?: WearFitBand(app, address).send(pieces) }
-            }.getOrNull()
-            Log.i(XiaomiBand.TAG, "wearfit notify: $result")
+                BandDirect.withLink {
+                    // A link that dropped just now fails the write: connect once instead.
+                    WearFitLive.use { it.write(pieces) }?.takeIf { it == BandResult.Ok } ?: WearFitBand(app, address).send(pieces)
+                }
+            }
+            result.exceptionOrNull()?.let { Log.w(XiaomiBand.TAG, "wearfit notify failed", it) }
+            Log.i(XiaomiBand.TAG, "wearfit notify: ${result.getOrNull()}")
         }
     }
 }

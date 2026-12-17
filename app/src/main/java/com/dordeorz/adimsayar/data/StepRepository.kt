@@ -100,6 +100,9 @@ class StepRepository private constructor(private val context: Context) {
         hours.map { (hour, steps) -> BandHour(hour.toString(), file, steps, device) },
     )
 
+    /** Gives [from]'s band hours to file [to]; a row [to] already has for the same hour wins. */
+    suspend fun moveBandFile(from: Long, to: Long) = dao.moveBandFile(from, to)
+
     /** For each band hour of [date], the watch whose row holds the hour's count ("" when unknown). */
     suspend fun loadBandHourDevices(date: LocalDate): Map<LocalDateTime, String> =
         dao.loadBandHourDevices(date.atStartOfDay().toString(), date.plusDays(1).atStartOfDay().toString())
@@ -117,6 +120,8 @@ class StepRepository private constructor(private val context: Context) {
         val from = LocalDate.now(zone).minusDays(OLD_WEARFIT_DAYS)
         var removed = 0
         for (file in dao.bandHourFiles(from.atStartOfDay().toString())) {
+            // WearFit's own small per-watch ids (WearFitBand.fileId) are not day files.
+            if (file < MIN_DAY_FILE) continue
             val start = Instant.ofEpochSecond(file).atZone(zone)
             if (start.toLocalTime() != LocalTime.MIDNIGHT) continue
             removed += dao.deleteBandHours(file, start.toLocalDate().plusDays(2).atStartOfDay().toString(), "9999")
@@ -235,6 +240,7 @@ class StepRepository private constructor(private val context: Context) {
         const val MINUTE_DAYS = 90L
         private const val OLD_WEARFIT_DAYS = 60L
         private const val MAX_EPOCH = 253_402_300_799L // 9999-12-31
+        private const val MIN_DAY_FILE = 1_000_000_000L // 2001-09-09
         private const val CSV_HEADER = "tarih,adim,su_ml,kilo_kg,uyku_dk"
         private const val KEY_COUNTER = "counter"
         private const val KEY_ELAPSED = "elapsed_ms"

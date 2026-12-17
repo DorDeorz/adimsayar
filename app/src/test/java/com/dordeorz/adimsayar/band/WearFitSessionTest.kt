@@ -191,6 +191,21 @@ class WearFitSessionTest {
     }
 
     @Test
+    fun eachWatchHasItsOwnSmallFileId() {
+        val a = WearFitBand.fileId("C9:01:00:0A:E9:03")
+        val b = WearFitBand.fileId("C9:01:00:0A:E9:04")
+        assertTrue(a != b)
+        assertEquals(a, WearFitBand.fileId("c9:01:00:0a:e9:03"))
+        // Far below the epoch-second ids of band day files, and never the shared id of the first builds.
+        assertTrue(a in 2L..65_537L && b in 2L..65_537L)
+    }
+
+    @Test
+    fun emptyNotificationTextIsNothing() {
+        assertEquals("", WearFitSession.plain("👋 ✨"))
+    }
+
+    @Test
     fun batteryReportGivesLevel() {
         val s = session()
         s.onReport(bytes(0xab, 0, 5, 0xff, 0x91, 0x80, 0, 80))
