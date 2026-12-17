@@ -56,6 +56,9 @@ data class BandSample(
     val heart: Int,
     val spo2: Int,
     val stress: Int,
+    /** Blood pressure in mmHg (WearFit watches); 0 when not measured. */
+    @ColumnInfo(defaultValue = "0") val systolic: Int = 0,
+    @ColumnInfo(defaultValue = "0") val diastolic: Int = 0,
 )
 
 @Entity(tableName = "band_sleep")
@@ -429,6 +432,8 @@ abstract class StepDatabase : RoomDatabase() {
         private val MIGRATION_8_9 = object : Migration(8, 9) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE `band_hours` ADD COLUMN `device` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `band_samples` ADD COLUMN `systolic` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `band_samples` ADD COLUMN `diastolic` INTEGER NOT NULL DEFAULT 0")
             }
         }
 

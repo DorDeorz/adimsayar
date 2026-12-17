@@ -1344,6 +1344,7 @@
         <item>Si possono salvare più orologi e passare dall\'uno all\'altro con un tocco in \"I miei orologi\"; le chiavi restano salvate</item>
         <item>La vista del giorno mostra quali passi vengono da quale orologio</item>
         <item>Viene letto il livello della batteria degli orologi HK</item>
+        <item>Ossigeno nel sangue e pressione vengono letti dagli orologi HK; nuova scheda Pressione in Salute</item>
     </string-array>
     <string-array name="release_notes_0_24_0">
         <item>I passi del telefono e della fascia ora si uniscono minuto per minuto: mentre indossi la fascia contano i suoi passi, quando la togli quelli del telefono. La vista del giorno mostra ora per ora quali passi vengono dalla fascia e quali dal telefono, e per quanto tempo hai indossato la fascia</item>
@@ -1429,4 +1430,8 @@
     <string name="band_scan_no_key">Nessuna chiave</string>
     <string name="source_device_steps">%1$s: %2$s</string>
     <string name="source_device_unknown">Orologio precedente</string>
+    <string name="health_pressure_title">Pressione sanguigna</string>
+    <string name="health_pressure_value">%1$d/%2$d mmHg</string>
+    <string name="health_pressure_average">Media</string>
+    <string name="health_pressure_hint">L\'orologio dà una stima, non sostituisce uno sfigmomanometro</string>
 </resources>

@@ -1345,6 +1345,7 @@
         <item>Birden çok saat kaydedilebilir; \"Saatlerim\" listesinden tek dokunuşla saatler arasında geçilir, anahtarlar saklanır</item>
         <item>Gün ekranı hangi adımların hangi saatten geldiğini gösterir</item>
         <item>HK saatlerin pil seviyesi okunur</item>
+        <item>HK saatlerden kandaki oksijen ve tansiyon okunur; Sağlık sayfasında yeni Tansiyon kartı var</item>
     </string-array>
     <string-array name="release_notes_0_24_0">
         <item>Telefon ve bileklik adımları artık dakika dakika birleşiyor: bileklik takılıyken bilekliğin, çıkarınca telefonun adımları sayılır. Gün ekranında saat saat hangi adımın bileklikten, hangisinin telefondan geldiği ve bilekliğin ne kadar takılı kaldığı görünür</item>
@@ -1430,4 +1431,8 @@
     <string name="band_scan_no_key">Anahtar gerekmez</string>
     <string name="source_device_steps">%1$s: %2$s</string>
     <string name="source_device_unknown">Önceki saat</string>
+    <string name="health_pressure_title">Tansiyon</string>
+    <string name="health_pressure_value">%1$d/%2$d mmHg</string>
+    <string name="health_pressure_average">Ortalama</string>
+    <string name="health_pressure_hint">Saatin ölçümü tahminidir, tansiyon aletinin yerini tutmaz</string>
 </resources>

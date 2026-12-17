@@ -1344,6 +1344,7 @@
         <item>여러 워치를 저장하고 \"내 워치\"에서 한 번에 바꿀 수 있으며 키도 저장됩니다</item>
         <item>하루 화면에서 어떤 걸음이 어떤 워치에서 왔는지 보입니다</item>
         <item>HK 워치의 배터리 잔량을 읽습니다</item>
+        <item>HK 워치에서 혈중 산소와 혈압을 읽습니다. 건강 페이지에 혈압 카드 추가</item>
     </string-array>
     <string-array name="release_notes_0_24_0">
         <item>이제 휴대폰과 밴드 걸음 수가 분 단위로 합쳐집니다. 밴드를 착용한 동안은 밴드 걸음 수가, 벗은 동안은 휴대폰 걸음 수가 계산됩니다. 하루 화면에서 시간별로 어떤 걸음이 밴드와 휴대폰에서 왔는지, 밴드를 얼마나 착용했는지 보여 줍니다</item>
@@ -1429,4 +1430,8 @@
     <string name="band_scan_no_key">키 불필요</string>
     <string name="source_device_steps">%1$s: %2$s</string>
     <string name="source_device_unknown">이전 워치</string>
+    <string name="health_pressure_title">혈압</string>
+    <string name="health_pressure_value">%1$d/%2$d mmHg</string>
+    <string name="health_pressure_average">평균</string>
+    <string name="health_pressure_hint">워치 값은 추정치이며 혈압계를 대신하지 않습니다</string>
 </resources>

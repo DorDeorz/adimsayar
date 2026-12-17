@@ -1344,6 +1344,7 @@
         <item>Plusieurs montres peuvent être enregistrées ; passez de l\'une à l\'autre d\'un geste dans \"Mes montres\", les clés sont conservées</item>
         <item>La vue du jour indique quels pas viennent de quelle montre</item>
         <item>Le niveau de batterie des montres HK est lu</item>
+        <item>L\'oxygène sanguin et la tension sont lus depuis les montres HK ; nouvelle carte Tension dans Santé</item>
     </string-array>
     <string-array name="release_notes_0_24_0">
         <item>Les pas du téléphone et du bracelet sont désormais fusionnés minute par minute : quand le bracelet est porté ses pas comptent, sinon ceux du téléphone. La vue du jour montre heure par heure quels pas viennent du bracelet et lesquels du téléphone, et combien de temps le bracelet a été porté</item>
@@ -1429,4 +1430,8 @@
     <string name="band_scan_no_key">Sans clé</string>
     <string name="source_device_steps">%1$s : %2$s</string>
     <string name="source_device_unknown">Montre précédente</string>
+    <string name="health_pressure_title">Tension artérielle</string>
+    <string name="health_pressure_value">%1$d/%2$d mmHg</string>
+    <string name="health_pressure_average">Moyenne</string>
+    <string name="health_pressure_hint">La montre donne une estimation, elle ne remplace pas un tensiomètre</string>
 </resources>

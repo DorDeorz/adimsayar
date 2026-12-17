@@ -144,6 +144,27 @@ class WearFitSessionTest {
     }
 
     @Test
+    fun realOxygenAndPressureReports() {
+        // As an HK10 Pro Max sent them on 17 Dec 2026, with the heart rate of the same hour.
+        val s = WearFitSession(zone) { LocalDateTime.of(2026, 12, 17, 15, 0) }
+        listOf(
+            "ab000aff51111a0c110a004e00",
+            "ab000aff51121a0c110a006161",
+            "ab000aff51141a0c110a006443",
+            "ab000aff510b1a0c110a002e2e",
+        ).forEach { s.onReport(hex(it)) }
+        val minutes = s.minutes()
+        assertEquals(1, minutes.size)
+        val m = minutes[0]
+        assertEquals(LocalDateTime.of(2026, 12, 17, 10, 0).atZone(zone).toEpochSecond(), m.epochSeconds)
+        assertEquals(78, m.heartRate)
+        assertEquals(97, m.spo2)
+        assertEquals(100, m.systolic)
+        assertEquals(67, m.diastolic)
+        assertEquals(0, m.steps)
+    }
+
+    @Test
     fun batteryReportGivesLevel() {
         val s = session()
         s.onReport(bytes(0xab, 0, 5, 0xff, 0x91, 0x80, 0, 80))

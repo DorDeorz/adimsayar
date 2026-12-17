@@ -1344,6 +1344,7 @@
         <item>Se pueden guardar varios relojes y cambiar entre ellos con un toque en \"Mis relojes\"; las claves se guardan</item>
         <item>La vista del día muestra qué pasos vinieron de qué reloj</item>
         <item>Se lee el nivel de batería de los relojes HK</item>
+        <item>Se leen el oxígeno en sangre y la presión arterial de los relojes HK; nueva tarjeta de presión en Salud</item>
     </string-array>
     <string-array name="release_notes_0_24_0">
         <item>Los pasos del teléfono y de la pulsera ahora se combinan minuto a minuto: mientras llevas la pulsera cuentan sus pasos, y cuando te la quitas, los del teléfono. La vista del día muestra hora por hora qué pasos vinieron de la pulsera y cuáles del teléfono, y cuánto tiempo llevaste la pulsera</item>
@@ -1429,4 +1430,8 @@
     <string name="band_scan_no_key">Sin clave</string>
     <string name="source_device_steps">%1$s: %2$s</string>
     <string name="source_device_unknown">Reloj anterior</string>
+    <string name="health_pressure_title">Presión arterial</string>
+    <string name="health_pressure_value">%1$d/%2$d mmHg</string>
+    <string name="health_pressure_average">Media</string>
+    <string name="health_pressure_hint">El reloj da una estimación, no sustituye a un tensiómetro</string>
 </resources>

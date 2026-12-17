@@ -1344,6 +1344,7 @@
         <item>Vários relógios podem ser salvos; troque entre eles com um toque em \"Meus relógios\", as chaves ficam guardadas</item>
         <item>A tela do dia mostra quais passos vieram de qual relógio</item>
         <item>O nível da bateria dos relógios HK é lido</item>
+        <item>Oxigênio no sangue e pressão arterial são lidos dos relógios HK; novo cartão de pressão em Saúde</item>
     </string-array>
     <string-array name="release_notes_0_24_0">
         <item>Os passos do telefone e da pulseira agora se juntam minuto a minuto: enquanto a pulseira está no pulso contam os passos dela, quando é tirada contam os do telefone. A tela do dia mostra hora a hora quais passos vieram da pulseira e quais do telefone, e quanto tempo a pulseira foi usada</item>
@@ -1429,4 +1430,8 @@
     <string name="band_scan_no_key">Sem chave</string>
     <string name="source_device_steps">%1$s: %2$s</string>
     <string name="source_device_unknown">Relógio anterior</string>
+    <string name="health_pressure_title">Pressão arterial</string>
+    <string name="health_pressure_value">%1$d/%2$d mmHg</string>
+    <string name="health_pressure_average">Média</string>
+    <string name="health_pressure_hint">O relógio dá uma estimativa, não substitui um medidor de pressão</string>
 </resources>

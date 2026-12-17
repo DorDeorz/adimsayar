@@ -12,8 +12,10 @@ class WearFitSession(private val zone: ZoneId = ZoneId.systemDefault(), private 
 
     /** Step value per watch hour (start of the hour), as the watch sends it. */
     private val stepSamples = sortedMapOf<LocalDateTime, Int>()
-    /** Heart rate per minute (epoch seconds), so a report sent twice counts once. */
-    private val heartSamples = sortedMapOf<Long, BandMinute>()
+    /** Hourly health readings per minute (epoch seconds), so a report sent twice counts once. */
+    private val readings = sortedMapOf<Long, Reading>()
+
+    private class Reading(var heart: Int = 0, var spo2: Int = 0, var systolic: Int = 0, var diastolic: Int = 0)
 
     /** Today's total from the fitness report, if one arrived. */
     var todayTotal: Int? = null
@@ -59,11 +61,23 @@ class WearFitSession(private val zone: ZoneId = ZoneId.systemDefault(), private 
                 stepSamples[hour] = u(args[5]) * 0x100 + u(args[6])
             }
             SUB_HEART -> if (args.size >= 6) {
-                val time = time(args, 0, withMinute = true) ?: return
                 val heart = u(args[5])
-                if (heart in 30..220) {
-                    val epoch = time.atZone(zone).toEpochSecond()
-                    heartSamples[epoch] = BandMinute(epoch, 0, heart)
+                if (heart in 30..220) reading(args)?.heart = heart
+            }
+            // Seen on an HK10 Pro Max (17 Dec 2026): `51 12 1a0c1009 01 61 61` = SpO2 97 %, the value twice.
+            SUB_OXYGEN -> if (args.size >= 6) {
+                val spo2 = u(args[5])
+                if (spo2 in 70..100) reading(args)?.spo2 = spo2
+            }
+            // `51 14 1a0c100a 00 6a 44` = 106/68 mmHg.
+            SUB_PRESSURE -> if (args.size >= 7) {
+                val systolic = u(args[5])
+                val diastolic = u(args[6])
+                if (systolic in 70..250 && diastolic in 40..150 && diastolic < systolic) {
+                    reading(args)?.let {
+                        it.systolic = systolic
+                        it.diastolic = diastolic
+                    }
                 }
             }
         }
@@ -103,7 +117,8 @@ class WearFitSession(private val zone: ZoneId = ZoneId.systemDefault(), private 
 
     fun minutes(): List<BandMinute> {
         val steps = hours().map { (hour, steps) -> BandMinute(hour.atZone(zone).toEpochSecond(), steps.toInt(), 0) }
-        return (steps + heartSamples.values).sortedBy { it.epochSeconds }
+        val health = readings.map { (epoch, r) -> BandMinute(epoch, 0, r.heart, r.spo2, 0, r.systolic, r.diastolic) }
+        return (steps + health).sortedBy { it.epochSeconds }
     }
 
     /**
@@ -120,9 +135,16 @@ class WearFitSession(private val zone: ZoneId = ZoneId.systemDefault(), private 
         return first.atZone(zone).toEpochSecond() until end.atZone(zone).toEpochSecond()
     }
 
-    val hasData: Boolean get() = stepSamples.isNotEmpty() || heartSamples.isNotEmpty() || (todayTotal ?: 0) > 0
+    val hasData: Boolean get() = stepSamples.isNotEmpty() || readings.isNotEmpty() || (todayTotal ?: 0) > 0
 
-    val summary: String get() = "${stepSamples.size} h, ${heartSamples.size} hr, today ${todayTotal ?: "-"}"
+    val summary: String get() =
+        "${stepSamples.size} h, ${readings.values.count { it.heart > 0 }} hr, ${readings.values.count { it.spo2 > 0 }} spo2, " +
+            "${readings.values.count { it.systolic > 0 }} bp, today ${todayTotal ?: "-"}, battery ${battery ?: "-"}"
+
+    private fun reading(args: ByteArray): Reading? {
+        val time = time(args, 0, withMinute = true) ?: return null
+        return readings.getOrPut(time.atZone(zone).toEpochSecond()) { Reading() }
+    }
 
     private fun time(args: ByteArray, at: Int, withMinute: Boolean = false): LocalDateTime? = runCatching {
         LocalDateTime.of(u(args[at]) + 2000, u(args[at + 1]), u(args[at + 2]), u(args[at + 3]), if (withMinute) u(args[at + 4]) else 0)
@@ -134,6 +156,8 @@ class WearFitSession(private val zone: ZoneId = ZoneId.systemDefault(), private 
         const val SUB_FITNESS: Byte = 0x08
         const val SUB_HEART: Byte = 0x11
         const val SUB_STEPS: Byte = 0x20
+        const val SUB_OXYGEN: Byte = 0x12
+        const val SUB_PRESSURE: Byte = 0x14
         const val RPRT_BATTERY: Byte = 0x91.toByte()
 
         private fun u(b: Byte) = b.toInt() and 0xff
