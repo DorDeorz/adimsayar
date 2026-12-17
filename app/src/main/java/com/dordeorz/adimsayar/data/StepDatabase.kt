@@ -1,6 +1,7 @@
 package com.dordeorz.adimsayar.data
 
 import android.content.Context
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -31,9 +32,13 @@ data class BandHour(
     val hour: String,
     val file: Long,
     val steps: Long,
+    /** Name of the watch that sent the hour; empty for rows from before 0.25.0. */
+    @ColumnInfo(defaultValue = "") val device: String = "",
 )
 
 data class HourTotal(val hour: String, val steps: Long)
+
+data class HourDevice(val hour: String, val device: String, val steps: Long)
 
 /**
  * Band steps of one worn minute ([minute] = UTC epoch seconds at the minute's start). One row per
@@ -326,6 +331,10 @@ abstract class DailyStepsDao {
     @Query("SELECT hour, MAX(steps) AS steps FROM band_hours WHERE hour >= :from GROUP BY hour")
     abstract suspend fun loadBandHours(from: String): List<HourTotal>
 
+    // SQLite takes the bare column from the row that holds the MAX.
+    @Query("SELECT hour, device, MAX(steps) AS steps FROM band_hours WHERE hour >= :from AND hour < :until GROUP BY hour")
+    abstract suspend fun loadBandHourDevices(from: String, until: String): List<HourDevice>
+
     @Upsert
     abstract suspend fun upsertBandMinutes(minutes: List<BandStepMinute>)
 
@@ -354,7 +363,7 @@ abstract class DailyStepsDao {
         FloorDay::class,
         BandStepMinute::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = false,
 )
 abstract class StepDatabase : RoomDatabase() {
@@ -417,6 +426,12 @@ abstract class StepDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `band_hours` ADD COLUMN `device` TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         private val MIGRATION_7_8 = object : Migration(7, 8) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("CREATE TABLE IF NOT EXISTS `band_minutes` (`minute` INTEGER NOT NULL, `steps` INTEGER NOT NULL, PRIMARY KEY(`minute`))")
@@ -431,7 +446,7 @@ abstract class StepDatabase : RoomDatabase() {
 
         fun get(context: Context): StepDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, StepDatabase::class.java, "adimsayar.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
                 .build()
                 .also { instance = it }
         }

@@ -320,7 +320,7 @@ private fun SelectedDayCard(
             detail?.let { day ->
                 if (day.walking > 0L || day.running > 0L) WalkRunRow(day)
                 if (day.hours.any { it > 0L }) HourlyChart(day.hours, day.band)
-                if (day.band != null && day.phone != null) SourceRow(day.band.sum(), day.phone.sum(), day.wornMinutes)
+                if (day.band != null && day.phone != null) SourceRow(day.band.sum(), day.phone.sum(), day.wornMinutes, day.bandDevices)
             }
             band?.let { BandSection(it) }
             if (date < state.today && steps < goal && !state.settings.inVacation(date)) FreezeRow(date, state, actions.onFreezeChange)
@@ -380,7 +380,7 @@ private fun WalkRunRow(day: DayDetail) {
 }
 
 @Composable
-private fun SourceRow(band: Long, phone: Long, wornMinutes: Int) {
+private fun SourceRow(band: Long, phone: Long, wornMinutes: Int, devices: List<Pair<String, Long>>) {
     val primary = MaterialTheme.colorScheme.primary
     val tertiary = MaterialTheme.colorScheme.tertiary
     Column(modifier = Modifier.padding(top = 8.dp)) {
@@ -392,6 +392,17 @@ private fun SourceRow(band: Long, phone: Long, wornMinutes: Int) {
                 modifier = Modifier.weight(1f),
             )
             Text(stringResource(R.string.source_phone_steps, format(phone)), style = MaterialTheme.typography.labelMedium, color = tertiary)
+        }
+        // Which watch the band's steps came from, once a watch name is known.
+        if (devices.any { it.first.isNotEmpty() }) {
+            for ((name, steps) in devices) {
+                Text(
+                    stringResource(R.string.source_device_steps, name.ifEmpty { stringResource(R.string.source_device_unknown) }, format(steps)),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = primary,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
         }
         if (wornMinutes > 0) {
             Text(

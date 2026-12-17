@@ -778,7 +778,6 @@
     <string name="band_key_label">Key (32 characters)</string>
     <string name="band_key_save">Save</string>
     <string name="band_key_saved">Key saved</string>
-    <string name="band_key_not_needed">HK series (WearFit Pro) watches need no key. Skip this step and pick the watch in step 3. First turn off the \"Nearby devices\" permission of WearFit Pro, otherwise the watch stays connected to it.</string>
     <string name="band_key_invalid">The key must be 32 characters (0-9, a-f)</string>
     <string name="band_step_device">Band</string>
     <string name="band_device_none">No band selected yet.</string>
@@ -1341,6 +1340,10 @@
     <string name="onboarding_start">Start</string>
     <string-array name="release_notes_0_25_0">
         <item>Experimental: HK series WearFit Pro watches (for example HK10 Pro+) can connect directly. No key is needed; hourly steps and heart rate history are read from the watch.</item>
+        <item>The watch setup screen is simpler: pick the watch first, a key is asked only when the watch needs one, and a successful \"Connect and test\" turns the watch on</item>
+        <item>Several watches can be saved; switch between them with one tap in \"My watches\", their keys are kept</item>
+        <item>The day view shows which steps came from which watch</item>
+        <item>Battery level is read from HK watches</item>
     </string-array>
     <string-array name="release_notes_0_24_0">
         <item>Phone and band steps now merge minute by minute: while the band is worn its steps count, when it is off the phone’s do. The day view shows hour by hour which steps came from the band and which from the phone, and how long the band was worn</item>
@@ -1408,4 +1411,22 @@
         <item>App lock (PIN, fingerprint or face) and simple view (Settings → Appearance and language)</item>
         <item>Welcome pages on a new install: goal, height and weight, permission</item>
     </string-array>
+    <string name="band_saved_title">My watches</string>
+    <string name="band_saved_empty">No watch added yet. Add a new one below.</string>
+    <string name="band_saved_in_use">In use</string>
+    <string name="band_saved_use">Use this</string>
+    <string name="band_saved_forget">Remove from list</string>
+    <string name="band_add_new">Add a new watch</string>
+    <string name="band_add_help">1. Put the watch next to the phone and turn its screen on.\n2. Turn off the \"Nearby devices\" permission of the watch\'s own app (Mi Fitness, Zepp Life, WearFit Pro), or the watch stays connected to it.\n3. Tap \"Search for band\" and tap your watch in the list.</string>
+    <string name="band_current_title">Current watch: %1$s</string>
+    <string name="band_needs_key">This watch needs a key. Use one of the ways below, then tap \"Connect and test\".</string>
+    <string name="band_no_key_needed">This watch needs no key. Just tap \"Connect and test\".</string>
+    <string name="band_key_ok">Key saved. Tap \"Connect and test\".</string>
+    <string name="band_key_change">Change key</string>
+    <string name="band_connected_on">Connected. Steps are now read from this watch.</string>
+    <string name="band_manual_toggle">Advanced: enter the address by hand</string>
+    <string name="band_scan_needs_key">Needs a key</string>
+    <string name="band_scan_no_key">No key needed</string>
+    <string name="source_device_steps">%1$s: %2$s</string>
+    <string name="source_device_unknown">Earlier watch</string>
 </resources>

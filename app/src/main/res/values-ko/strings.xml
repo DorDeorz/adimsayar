@@ -778,7 +778,6 @@
     <string name="band_key_label">키(32자)</string>
     <string name="band_key_save">저장</string>
     <string name="band_key_saved">키가 저장되었습니다</string>
-    <string name="band_key_not_needed">HK 시리즈(WearFit Pro) 시계는 키가 필요 없습니다. 이 단계를 건너뛰고 3단계에서 시계를 고르세요. 먼저 WearFit Pro의 \"근처 기기\" 권한을 끄세요. 그렇지 않으면 시계가 그 앱에 계속 연결됩니다.</string>
     <string name="band_key_invalid">키는 32자여야 합니다(0-9, a-f)</string>
     <string name="band_step_device">밴드</string>
     <string name="band_device_none">아직 선택한 밴드가 없습니다.</string>
@@ -1341,6 +1340,10 @@
     <string name="onboarding_start">시작</string>
     <string-array name="release_notes_0_25_0">
         <item>실험적: HK 시리즈 WearFit Pro 시계(예: HK10 Pro+)를 직접 연결할 수 있습니다. 키가 필요 없으며 시계에서 시간별 걸음 수와 심박 기록을 읽습니다.</item>
+        <item>워치 연결 화면이 단순해졌습니다. 먼저 워치를 고르고, 키는 필요할 때만 묻고, \"연결하고 테스트\"에 성공하면 워치가 켜집니다</item>
+        <item>여러 워치를 저장하고 \"내 워치\"에서 한 번에 바꿀 수 있으며 키도 저장됩니다</item>
+        <item>하루 화면에서 어떤 걸음이 어떤 워치에서 왔는지 보입니다</item>
+        <item>HK 워치의 배터리 잔량을 읽습니다</item>
     </string-array>
     <string-array name="release_notes_0_24_0">
         <item>이제 휴대폰과 밴드 걸음 수가 분 단위로 합쳐집니다. 밴드를 착용한 동안은 밴드 걸음 수가, 벗은 동안은 휴대폰 걸음 수가 계산됩니다. 하루 화면에서 시간별로 어떤 걸음이 밴드와 휴대폰에서 왔는지, 밴드를 얼마나 착용했는지 보여 줍니다</item>
@@ -1408,4 +1411,22 @@
         <item>앱 잠금(PIN, 지문, 얼굴)과 간단 보기(설정 → 화면과 언어)</item>
         <item>새로 설치하면 환영 페이지: 목표, 키와 체중, 권한</item>
     </string-array>
+    <string name="band_saved_title">내 워치</string>
+    <string name="band_saved_empty">아직 추가한 워치가 없습니다. 아래에서 새로 추가하세요.</string>
+    <string name="band_saved_in_use">사용 중</string>
+    <string name="band_saved_use">이것 사용</string>
+    <string name="band_saved_forget">목록에서 제거</string>
+    <string name="band_add_new">새 워치 추가</string>
+    <string name="band_add_help">1. 워치를 휴대폰 옆에 두고 화면을 켜세요.\n2. 워치 앱(Mi Fitness, Zepp Life, WearFit Pro)의 \"근처 기기\" 권한을 끄세요. 그렇지 않으면 워치가 그 앱에 계속 연결됩니다.\n3. 검색을 누르고 목록에서 워치를 누르세요.</string>
+    <string name="band_current_title">현재 워치: %1$s</string>
+    <string name="band_needs_key">이 워치는 키가 필요합니다. 아래 방법 중 하나를 사용한 뒤 \"연결하고 테스트\"를 누르세요.</string>
+    <string name="band_no_key_needed">이 워치는 키가 필요 없습니다. \"연결하고 테스트\"만 누르세요.</string>
+    <string name="band_key_ok">키가 저장되었습니다. \"연결하고 테스트\"를 누르세요.</string>
+    <string name="band_key_change">키 변경</string>
+    <string name="band_connected_on">연결되었습니다. 이제 이 워치에서 걸음 수를 읽습니다.</string>
+    <string name="band_manual_toggle">고급: 주소 직접 입력</string>
+    <string name="band_scan_needs_key">키 필요</string>
+    <string name="band_scan_no_key">키 불필요</string>
+    <string name="source_device_steps">%1$s: %2$s</string>
+    <string name="source_device_unknown">이전 워치</string>
 </resources>

@@ -12,6 +12,7 @@ import android.bluetooth.BluetoothStatusCodes
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import com.dordeorz.adimsayar.data.BandBattery
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
@@ -138,6 +139,7 @@ class WearFitBand(
             }
         }
         summary = session.summary
+        session.battery?.let { BandBattery.save(context, it, session.charging) }
         if (!heard) return BandResult.Timeout
         val minutes = session.minutes()
         // Zero-step reports still replace the hours they cover, so old values there go away.

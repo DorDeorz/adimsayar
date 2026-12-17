@@ -778,7 +778,6 @@
     <string name="band_key_label">المفتاح (32 حرفًا)</string>
     <string name="band_key_save">حفظ</string>
     <string name="band_key_saved">تم حفظ المفتاح</string>
-    <string name="band_key_not_needed">ساعات سلسلة HK ‏(WearFit Pro) لا تحتاج إلى مفتاح. تخطَّ هذه الخطوة واختر الساعة في الخطوة 3. أوقف أولًا إذن \"الأجهزة المجاورة\" لتطبيق WearFit Pro، وإلا تبقى الساعة متصلة به.</string>
     <string name="band_key_invalid">يجب أن يتكون المفتاح من 32 حرفًا (0-9، a-f)</string>
     <string name="band_step_device">السوار</string>
     <string name="band_device_none">لم يتم اختيار سوار بعد.</string>
@@ -1341,6 +1340,10 @@
     <string name="onboarding_start">ابدأ</string>
     <string-array name="release_notes_0_25_0">
         <item>تجريبي: يمكن توصيل ساعات WearFit Pro من سلسلة HK ‏(مثل HK10 Pro+) مباشرة. لا حاجة إلى مفتاح؛ تُقرأ الخطوات لكل ساعة وسجل النبض من الساعة.</item>
+        <item>أصبحت شاشة ربط الساعة أبسط: اختر الساعة أولًا، ولا يُطلب المفتاح إلا عند الحاجة، ونجاح \"اتصال واختبار\" يفعّل الساعة</item>
+        <item>يمكن حفظ عدة ساعات والتبديل بينها بلمسة من \"ساعاتي\"، وتُحفظ المفاتيح</item>
+        <item>يعرض عرض اليوم الخطوات القادمة من كل ساعة</item>
+        <item>تُقرأ نسبة بطارية ساعات HK</item>
     </string-array>
     <string-array name="release_notes_0_24_0">
         <item>تُدمج خطوات الهاتف والسوار الآن دقيقة بدقيقة: أثناء ارتداء السوار تُحسب خطواته، وعند خلعه تُحسب خطوات الهاتف. تعرض شاشة اليوم ساعة بساعة أي الخطوات جاءت من السوار وأيها من الهاتف، وكم من الوقت ارتديت السوار</item>
@@ -1408,4 +1411,22 @@
         <item>قفل التطبيق (رمز أو بصمة أو وجه) والعرض البسيط (الإعدادات ← المظهر واللغة)</item>
         <item>صفحات ترحيب عند التثبيت الجديد: الهدف والطول والوزن والإذن</item>
     </string-array>
+    <string name="band_saved_title">ساعاتي</string>
+    <string name="band_saved_empty">لم تتم إضافة أي ساعة بعد. أضف ساعة جديدة أدناه.</string>
+    <string name="band_saved_in_use">قيد الاستخدام</string>
+    <string name="band_saved_use">استخدم هذه</string>
+    <string name="band_saved_forget">إزالة من القائمة</string>
+    <string name="band_add_new">إضافة ساعة جديدة</string>
+    <string name="band_add_help">1. ضع الساعة بجانب الهاتف وشغّل شاشتها.\n2. أوقف إذن \"الأجهزة القريبة\" لتطبيق الساعة (Mi Fitness أو Zepp Life أو WearFit Pro)، وإلا تبقى الساعة متصلة به.\n3. اضغط بحث ثم اختر ساعتك من القائمة.</string>
+    <string name="band_current_title">الساعة الحالية: %1$s</string>
+    <string name="band_needs_key">تحتاج هذه الساعة إلى مفتاح. استخدم إحدى الطرق أدناه ثم اضغط \"اتصال واختبار\".</string>
+    <string name="band_no_key_needed">لا تحتاج هذه الساعة إلى مفتاح. اضغط \"اتصال واختبار\" فقط.</string>
+    <string name="band_key_ok">تم حفظ المفتاح. اضغط \"اتصال واختبار\".</string>
+    <string name="band_key_change">تغيير المفتاح</string>
+    <string name="band_connected_on">تم الاتصال. تُقرأ الخطوات الآن من هذه الساعة.</string>
+    <string name="band_manual_toggle">متقدم: إدخال العنوان يدويًا</string>
+    <string name="band_scan_needs_key">تحتاج مفتاحًا</string>
+    <string name="band_scan_no_key">بلا مفتاح</string>
+    <string name="source_device_steps">%1$s: %2$s</string>
+    <string name="source_device_unknown">ساعة سابقة</string>
 </resources>

@@ -778,7 +778,6 @@
     <string name="band_key_label">密钥(32 个字符)</string>
     <string name="band_key_save">保存</string>
     <string name="band_key_saved">密钥已保存</string>
-    <string name="band_key_not_needed">HK 系列 (WearFit Pro) 手表无需密钥。跳过此步骤，在第 3 步选择手表。请先关闭 WearFit Pro 的“附近设备”权限，否则手表会一直连接到它。</string>
     <string name="band_key_invalid">密钥必须为 32 个字符(0-9、a-f)</string>
     <string name="band_step_device">手环</string>
     <string name="band_device_none">尚未选择手环。</string>
@@ -1341,6 +1340,10 @@
     <string name="onboarding_start">开始</string>
     <string-array name="release_notes_0_25_0">
         <item>实验性：HK 系列 WearFit Pro 手表（例如 HK10 Pro+）可以直接连接。无需密钥，会从手表读取每小时步数和心率记录。</item>
+        <item>手表连接页面更简单：先选择手表，只有需要时才要求密钥，“连接并测试”成功后自动启用手表</item>
+        <item>可以保存多块手表，在“我的手表”中一键切换，密钥会保留</item>
+        <item>日视图显示哪些步数来自哪块手表</item>
+        <item>可读取 HK 手表的电量</item>
     </string-array>
     <string-array name="release_notes_0_24_0">
         <item>手机和手环的步数现在按分钟合并：佩戴手环时计手环步数，摘下时计手机步数。日视图按小时显示哪些步数来自手环、哪些来自手机，以及手环佩戴了多久</item>
@@ -1408,4 +1411,22 @@
         <item>应用锁（PIN、指纹或面容）和简洁视图（设置 → 外观和语言）</item>
         <item>新安装时的欢迎页：目标、身高体重、权限</item>
     </string-array>
+    <string name="band_saved_title">我的手表</string>
+    <string name="band_saved_empty">还没有添加手表。请在下方添加。</string>
+    <string name="band_saved_in_use">使用中</string>
+    <string name="band_saved_use">使用这个</string>
+    <string name="band_saved_forget">从列表移除</string>
+    <string name="band_add_new">添加新手表</string>
+    <string name="band_add_help">1. 把手表放在手机旁边并点亮屏幕。\n2. 关闭手表自带应用（Mi Fitness、Zepp Life、WearFit Pro）的“附近设备”权限，否则手表会一直连着它。\n3. 点击搜索，然后在列表中点选你的手表。</string>
+    <string name="band_current_title">当前手表：%1$s</string>
+    <string name="band_needs_key">这块手表需要密钥。请使用下面任一方式，然后点击“连接并测试”。</string>
+    <string name="band_no_key_needed">这块手表不需要密钥。直接点击“连接并测试”即可。</string>
+    <string name="band_key_ok">密钥已保存。请点击“连接并测试”。</string>
+    <string name="band_key_change">更换密钥</string>
+    <string name="band_connected_on">已连接。步数现在从这块手表读取。</string>
+    <string name="band_manual_toggle">高级：手动输入地址</string>
+    <string name="band_scan_needs_key">需要密钥</string>
+    <string name="band_scan_no_key">无需密钥</string>
+    <string name="source_device_steps">%1$s：%2$s</string>
+    <string name="source_device_unknown">以前的手表</string>
 </resources>

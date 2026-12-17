@@ -778,7 +778,6 @@
     <string name="band_key_label">Chave (32 caracteres)</string>
     <string name="band_key_save">Guardar</string>
     <string name="band_key_saved">Chave guardada</string>
-    <string name="band_key_not_needed">Os relógios da série HK (WearFit Pro) não precisam de chave. Salta este passo e escolhe o relógio no passo 3. Antes retira ao WearFit Pro a permissão \"Dispositivos próximos\", senão o relógio fica ligado a ele.</string>
     <string name="band_key_invalid">A chave deve ter 32 caracteres (0-9, a-f)</string>
     <string name="band_step_device">Pulseira</string>
     <string name="band_device_none">Ainda não escolheu uma pulseira.</string>
@@ -1341,6 +1340,10 @@
     <string name="onboarding_start">Começar</string>
     <string-array name="release_notes_0_25_0">
         <item>Experimental: os relógios WearFit Pro da série HK (por exemplo HK10 Pro+) podem ligar-se diretamente. Não é preciso chave; são lidos do relógio os passos por hora e o histórico de pulsação.</item>
+        <item>A tela de conexão do relógio ficou mais simples: escolha o relógio primeiro, a chave só é pedida quando necessária e um \"Ligar e testar\" bem-sucedido ativa o relógio</item>
+        <item>Vários relógios podem ser salvos; troque entre eles com um toque em \"Meus relógios\", as chaves ficam guardadas</item>
+        <item>A tela do dia mostra quais passos vieram de qual relógio</item>
+        <item>O nível da bateria dos relógios HK é lido</item>
     </string-array>
     <string-array name="release_notes_0_24_0">
         <item>Os passos do telefone e da pulseira agora se juntam minuto a minuto: enquanto a pulseira está no pulso contam os passos dela, quando é tirada contam os do telefone. A tela do dia mostra hora a hora quais passos vieram da pulseira e quais do telefone, e quanto tempo a pulseira foi usada</item>
@@ -1408,4 +1411,22 @@
         <item>Bloqueio do app (PIN, digital ou rosto) e visão simples (Configurações → Aparência e idioma)</item>
         <item>Páginas de boas-vindas na instalação nova: meta, altura e peso, permissão</item>
     </string-array>
+    <string name="band_saved_title">Meus relógios</string>
+    <string name="band_saved_empty">Nenhum relógio adicionado. Adicione um novo abaixo.</string>
+    <string name="band_saved_in_use">Em uso</string>
+    <string name="band_saved_use">Usar este</string>
+    <string name="band_saved_forget">Remover da lista</string>
+    <string name="band_add_new">Adicionar relógio</string>
+    <string name="band_add_help">1. Coloque o relógio perto do telefone e ligue a tela.\n2. Desative a permissão \"Dispositivos por perto\" do app do relógio (Mi Fitness, Zepp Life, WearFit Pro), senão o relógio continua ligado a ele.\n3. Toque em procurar e escolha seu relógio na lista.</string>
+    <string name="band_current_title">Relógio atual: %1$s</string>
+    <string name="band_needs_key">Este relógio precisa de uma chave. Use uma das opções abaixo e toque em \"Ligar e testar\".</string>
+    <string name="band_no_key_needed">Este relógio não precisa de chave. Basta tocar em \"Ligar e testar\".</string>
+    <string name="band_key_ok">Chave salva. Toque em \"Ligar e testar\".</string>
+    <string name="band_key_change">Trocar chave</string>
+    <string name="band_connected_on">Conectado. Os passos agora vêm deste relógio.</string>
+    <string name="band_manual_toggle">Avançado: digitar o endereço</string>
+    <string name="band_scan_needs_key">Precisa de chave</string>
+    <string name="band_scan_no_key">Sem chave</string>
+    <string name="source_device_steps">%1$s: %2$s</string>
+    <string name="source_device_unknown">Relógio anterior</string>
 </resources>

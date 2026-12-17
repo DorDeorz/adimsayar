@@ -778,7 +778,6 @@
     <string name="band_key_label">Chiave (32 caratteri)</string>
     <string name="band_key_save">Salva</string>
     <string name="band_key_saved">Chiave salvata</string>
-    <string name="band_key_not_needed">Gli orologi della serie HK (WearFit Pro) non richiedono una chiave. Salta questo passaggio e scegli l\'orologio al passaggio 3. Prima togli a WearFit Pro il permesso \"Dispositivi nelle vicinanze\", altrimenti l\'orologio resta collegato all\'app.</string>
     <string name="band_key_invalid">La chiave deve avere 32 caratteri (0-9, a-f)</string>
     <string name="band_step_device">Braccialetto</string>
     <string name="band_device_none">Nessun braccialetto scelto.</string>
@@ -1341,6 +1340,10 @@
     <string name="onboarding_start">Inizia</string>
     <string-array name="release_notes_0_25_0">
         <item>Sperimentale: gli orologi WearFit Pro della serie HK (ad esempio HK10 Pro+) possono collegarsi direttamente. Non serve una chiave; dall\'orologio si leggono i passi orari e lo storico del battito.</item>
+        <item>La schermata per collegare l\'orologio è più semplice: scegli prima l\'orologio, la chiave è chiesta solo se serve e un \"Collega e prova\" riuscito lo attiva</item>
+        <item>Si possono salvare più orologi e passare dall\'uno all\'altro con un tocco in \"I miei orologi\"; le chiavi restano salvate</item>
+        <item>La vista del giorno mostra quali passi vengono da quale orologio</item>
+        <item>Viene letto il livello della batteria degli orologi HK</item>
     </string-array>
     <string-array name="release_notes_0_24_0">
         <item>I passi del telefono e della fascia ora si uniscono minuto per minuto: mentre indossi la fascia contano i suoi passi, quando la togli quelli del telefono. La vista del giorno mostra ora per ora quali passi vengono dalla fascia e quali dal telefono, e per quanto tempo hai indossato la fascia</item>
@@ -1408,4 +1411,22 @@
         <item>Blocco app (PIN, impronta o volto) e vista semplice (Impostazioni → Aspetto e lingua)</item>
         <item>Pagine di benvenuto alla prima installazione: obiettivo, altezza e peso, permesso</item>
     </string-array>
+    <string name="band_saved_title">I miei orologi</string>
+    <string name="band_saved_empty">Nessun orologio aggiunto. Aggiungine uno qui sotto.</string>
+    <string name="band_saved_in_use">In uso</string>
+    <string name="band_saved_use">Usa questo</string>
+    <string name="band_saved_forget">Rimuovi dall\'elenco</string>
+    <string name="band_add_new">Aggiungi un orologio</string>
+    <string name="band_add_help">1. Metti l\'orologio vicino al telefono e accendi lo schermo.\n2. Disattiva il permesso \"Dispositivi nelle vicinanze\" dell\'app dell\'orologio (Mi Fitness, Zepp Life, WearFit Pro), altrimenti l\'orologio resta collegato a lei.\n3. Avvia la ricerca e tocca il tuo orologio nell\'elenco.</string>
+    <string name="band_current_title">Orologio attuale: %1$s</string>
+    <string name="band_needs_key">Questo orologio richiede una chiave. Usa uno dei modi qui sotto, poi tocca \"Collega e prova\".</string>
+    <string name="band_no_key_needed">Questo orologio non richiede chiave. Tocca solo \"Collega e prova\".</string>
+    <string name="band_key_ok">Chiave salvata. Tocca \"Collega e prova\".</string>
+    <string name="band_key_change">Cambia chiave</string>
+    <string name="band_connected_on">Connesso. I passi ora vengono letti da questo orologio.</string>
+    <string name="band_manual_toggle">Avanzate: inserisci l\'indirizzo a mano</string>
+    <string name="band_scan_needs_key">Serve una chiave</string>
+    <string name="band_scan_no_key">Nessuna chiave</string>
+    <string name="source_device_steps">%1$s: %2$s</string>
+    <string name="source_device_unknown">Orologio precedente</string>
 </resources>

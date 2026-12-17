@@ -4,7 +4,7 @@ Her sürümde nelerin eklendiği ve nelerin düzeltildiği, yeniden eskiye. Uygu
 
 ## 0.25.0
 
-WearFit Pro saatleri (HK serisi, örneğin HK10 Pro Max / Pro+) doğrudan bağlanıyor (deneysel, HK10 Pro Max ile denendi). Veritabanı sürümü değişmedi (v8).
+WearFit Pro saatleri (HK serisi, örneğin HK10 Pro Max / Pro+) doğrudan bağlanıyor (deneysel, HK10 Pro Max ile denendi). Saat kurulum ekranı yenilendi, birden çok saat kaydedilebiliyor. Veritabanı sürümü 9 (`band_hours.device`).
 
 - Protokol Gadgetbridge'in MakibesHR3/WearFit koduna dayanıyor: Nordic UART tarzı servis (`6e400002` yazma, `6e400003` bildirim), anahtar ve eşleştirme yok. Saate yalnızca geçmiş isteği (`0x51`) gider; saat, ayar ve firmware komutu gönderilmez.
 - Saatlik adımlar ve nabız örnekleri okunur; bugünün toplamı içinde bulunulan saate eklenir. Saat dakika kaydı vermediği için bu saatler bütünüyle saatten sayılır (`BandFile.hourlyOnly`): o saatte telefon adımı üstüne eklenmez.
@@ -14,6 +14,10 @@ WearFit Pro saatleri (HK serisi, örneğin HK10 Pro Max / Pro+) doğrudan bağla
 - Kurulum ekranında anahtar adımı bu saatler için atlanabilir. Bağlantı açık tutulmaz; eşitleme her seferinde bağlanıp kopar.
 - Tanılama: `adb logcat -s FitWrenBand:I` servis listesini ve raporları hex olarak yazar.
 - İlk sürüm PR #22'deydi (0.10.1); güncel koda taşındı.
+- Kurulum ekranı: üstte "Saatlerim" (kayıtlı saatler, "Bunu kullan", listeden çıkar), "Yeni saat ekle" (önce ara ve seç, elle adres "Gelişmiş" altında), sonra seçili saatin kartı. Anahtar bölümü yalnızca saat anahtar istiyorsa açılır ve ailesine göre (Xiaomi hesabı ya da Zepp) gösterilir; "Bağlan ve dene" başarılı olunca doğrudan bağlantı kendiliğinden açılır.
+- Kayıtlı saatler `band_direct_saved` ayarında JSON olarak tutulur (adres, ad, aile, anahtar). Saat değişince eski saatin anahtarı listede kalır, yeni saatin kayıtlı anahtarı geri gelir. Anahtarsız bir saatten (HK) geçilirken eski kurulumdan kalan anahtar silinmez.
+- `band_hours` tablosuna `device` sütunu eklendi (MIGRATION_8_9); her saat satırı onu gönderen saatin adıyla yazılır. Gün ekranında bileklik adımları saat adına göre ayrı ayrı görünür; eski satırlar "Önceki saat" olarak gösterilir.
+- HK saatlerin pil raporu (`0x91`: şarj, yüzde) okunup pil kartına yazılır.
 
 ## 0.24.0
 

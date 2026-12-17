@@ -85,15 +85,25 @@ class StepRepository private constructor(private val context: Context) {
 
     suspend fun clearBandDays() = mutex.withLock { dao.clearBand() }
 
-    suspend fun saveBandHours(file: Long, hours: Map<LocalDateTime, Long>) =
-        dao.upsertBandHours(hours.map { (hour, steps) -> BandHour(hour.toString(), file, steps) })
+    suspend fun saveBandHours(file: Long, hours: Map<LocalDateTime, Long>, device: String = "") =
+        dao.upsertBandHours(hours.map { (hour, steps) -> BandHour(hour.toString(), file, steps, device) })
 
     /** Replaces [file]'s band hours in [range] (epoch seconds, end exclusive) with [hours], all or nothing. */
-    suspend fun replaceBandHours(file: Long, range: LongRange, hours: Map<LocalDateTime, Long>, zone: ZoneId = ZoneId.systemDefault()) =
-        dao.replaceBandHours(
-            file, hourText(range.first, zone), hourText(range.last + 1, zone),
-            hours.map { (hour, steps) -> BandHour(hour.toString(), file, steps) },
-        )
+    suspend fun replaceBandHours(
+        file: Long,
+        range: LongRange,
+        hours: Map<LocalDateTime, Long>,
+        device: String = "",
+        zone: ZoneId = ZoneId.systemDefault(),
+    ) = dao.replaceBandHours(
+        file, hourText(range.first, zone), hourText(range.last + 1, zone),
+        hours.map { (hour, steps) -> BandHour(hour.toString(), file, steps, device) },
+    )
+
+    /** For each band hour of [date], the watch whose row holds the hour's count ("" when unknown). */
+    suspend fun loadBandHourDevices(date: LocalDate): Map<LocalDateTime, String> =
+        dao.loadBandHourDevices(date.atStartOfDay().toString(), date.plusDays(1).atStartOfDay().toString())
+            .associate { LocalDateTime.parse(it.hour) to it.device }
 
     private fun hourText(epoch: Long, zone: ZoneId): String =
         if (epoch >= MAX_EPOCH) "9999" else Instant.ofEpochSecond(epoch).atZone(zone).toLocalDateTime().truncatedTo(ChronoUnit.HOURS).toString()

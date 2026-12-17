@@ -27,6 +27,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -105,14 +106,14 @@ fun BandSetupScreen(actions: MainActions, onClose: () -> Unit) {
     }
 
     fun saveCloudDevice(device: XiaomiCloudDevice): CloudState {
-        BandDirect.setKey(context, device.key)
         BandDirect.setDevice(context, device.address, device.name)
+        BandDirect.setKey(context, device.key)
         return CloudState.Message(R.string.band_cloud_done, device.name)
     }
 
     fun saveZeppDevice(device: ZeppCloudDevice): ZeppState {
-        BandDirect.setKey(context, device.key)
         BandDirect.setDevice(context, device.address, null, BandFamily.Huami)
+        BandDirect.setKey(context, device.key)
         return ZeppState.Message(R.string.band_cloud_done, device.address)
     }
 
@@ -129,6 +130,43 @@ fun BandSetupScreen(actions: MainActions, onClose: () -> Unit) {
     }
     val connectPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
 
+    var adding by rememberSaveable { mutableStateOf(false) }
+    var showManual by rememberSaveable { mutableStateOf(false) }
+    var showKey by rememberSaveable { mutableStateOf(false) }
+    val saved = remember(refresh) { BandDirect.savedBands(context) }
+    val currentModel = remember(refresh) { BandDirect.model(context) }
+
+    fun picked() {
+        scanner.stop()
+        scanning = false
+        found.clear()
+        adding = false
+        testResult = null
+        keyMessage = null
+        refresh++
+    }
+
+    fun connect() {
+        if (!BandDirect.granted(context, BandDirect.CONNECT_PERMISSIONS)) {
+            connectPermission.launch(BandDirect.CONNECT_PERMISSIONS)
+            return
+        }
+        testing = true
+        testResult = null
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                BandDirect.sync(context.applicationContext, ReadSource.App, force = true).also {
+                    Widgets.updateAll(context.applicationContext)
+                }
+            }
+            // A watch that answered is the one to read from: no separate switch to find.
+            if (result == BandResult.Ok && !BandDirect.isEnabled(context)) actions.onBandDirectChange(true)
+            testing = false
+            testResult = result
+            refresh++
+        }
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -143,260 +181,316 @@ fun BandSetupScreen(actions: MainActions, onClose: () -> Unit) {
             }
         }
         item {
-            BandStep(1, stringResource(R.string.band_step_about)) {
-                BandText(stringResource(R.string.band_about_text))
-            }
-        }
-        item {
-            BandStep(2, stringResource(R.string.band_step_key)) {
-                BandText(stringResource(R.string.band_key_not_needed))
-                val busy = cloud is CloudState.Starting || cloud is CloudState.Waiting || cloud is CloudState.Loading
-                Button(enabled = !busy, onClick = {
-                    scope.launch {
-                        cloud = CloudState.Starting
-                        val client = XiaomiCloud()
-                        val login = withContext(Dispatchers.IO) { client.startLogin() }
-                        if (login == null) {
-                            cloud = CloudState.Message(R.string.band_cloud_failed)
-                            return@launch
-                        }
-                        val qr = withContext(Dispatchers.IO) {
-                            client.qrImage(login)?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() }
-                        }
-                        cloud = CloudState.Waiting(login.loginUrl, qr)
-                        if (!withContext(Dispatchers.IO) { client.waitForLogin(login) }) {
-                            cloud = CloudState.Message(R.string.band_cloud_failed)
-                            return@launch
-                        }
-                        cloud = CloudState.Loading
-                        val devices = withContext(Dispatchers.IO) { client.devices() }
-                        cloud = when (devices.size) {
-                            0 -> CloudState.Message(R.string.band_cloud_none)
-                            1 -> saveCloudDevice(devices.first())
-                            else -> CloudState.Devices(devices)
-                        }
-                        refresh++
-                    }
-                }) { Text(stringResource(R.string.band_cloud_button)) }
-                when (val state = cloud) {
-                    CloudState.Idle -> Unit
-                    CloudState.Starting -> BandText(stringResource(R.string.band_cloud_waiting))
-                    is CloudState.Waiting -> {
-                        BandText(stringResource(R.string.band_cloud_help))
-                        OutlinedButton(onClick = {
-                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, state.loginUrl.toUri())) }
-                        }) { Text(stringResource(R.string.band_cloud_open)) }
-                        state.qr?.let { qr ->
-                            Image(qr, contentDescription = null, modifier = Modifier.size(180.dp))
-                            BandText(stringResource(R.string.band_cloud_qr))
-                        }
-                        BandText(stringResource(R.string.band_cloud_waiting))
-                    }
-                    CloudState.Loading -> BandText(stringResource(R.string.band_cloud_loading))
-                    is CloudState.Devices -> state.devices.forEach { device ->
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    cloud = saveCloudDevice(device)
-                                    refresh++
-                                }
-                                .padding(vertical = 8.dp),
-                        ) {
-                            Text(device.name, style = MaterialTheme.typography.bodyLarge)
-                            Text(device.address, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                    is CloudState.Message -> BandText(state.arg?.let { stringResource(state.text, it) } ?: stringResource(state.text))
-                }
-                Text(stringResource(R.string.band_zepp_title), style = MaterialTheme.typography.bodyLarge)
-                BandText(stringResource(R.string.band_zepp_help))
-                OutlinedTextField(
-                    value = zeppEmail,
-                    onValueChange = { zeppEmail = it.trim() },
-                    label = { Text(stringResource(R.string.band_zepp_email)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = zeppPassword,
-                    onValueChange = { zeppPassword = it },
-                    label = { Text(stringResource(R.string.band_zepp_password)) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedButton(
-                    enabled = zepp != ZeppState.Loading && zeppEmail.isNotEmpty() && zeppPassword.isNotEmpty(),
-                    onClick = {
-                        scope.launch {
-                            zepp = ZeppState.Loading
-                            val client = ZeppCloud()
-                            val email = zeppEmail
-                            val password = zeppPassword
-                            val devices = withContext(Dispatchers.IO) { if (client.login(email, password)) client.devices() else null }
-                            zeppPassword = ""
-                            zepp = when {
-                                devices == null -> ZeppState.Message(R.string.band_zepp_failed)
-                                devices.isEmpty() -> ZeppState.Message(R.string.band_cloud_none)
-                                devices.size == 1 -> saveZeppDevice(devices.first())
-                                else -> ZeppState.Devices(devices.sortedByDescending { it.active })
-                            }
-                            refresh++
-                        }
-                    },
-                ) { Text(stringResource(R.string.band_zepp_button)) }
-                when (val state = zepp) {
-                    ZeppState.Idle -> Unit
-                    ZeppState.Loading -> BandText(stringResource(R.string.band_cloud_loading))
-                    is ZeppState.Devices -> state.devices.forEach { device ->
-                        Text(
-                            device.address,
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    zepp = saveZeppDevice(device)
-                                    refresh++
-                                }
-                                .padding(vertical = 8.dp),
-                        )
-                    }
-                    is ZeppState.Message -> BandText(state.arg?.let { stringResource(state.text, it) } ?: stringResource(state.text))
-                }
-                Text(stringResource(R.string.band_key_manual), style = MaterialTheme.typography.bodyLarge)
-                BandText(stringResource(R.string.band_key_help))
-                OutlinedTextField(
-                    value = keyText,
-                    onValueChange = { keyText = it.trim() },
-                    label = { Text(stringResource(R.string.band_key_label)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Button(onClick = {
-                    keyMessage = if (BandDirect.setKey(context, keyText)) R.string.band_key_saved else R.string.band_key_invalid
-                    if (keyMessage == R.string.band_key_saved) keyText = ""
-                    refresh++
-                }) { Text(stringResource(R.string.band_key_save)) }
-                keyMessage?.let { BandText(stringResource(it)) }
-                if (status.hasKey && keyMessage == null) BandText(stringResource(R.string.band_key_saved))
-            }
-        }
-        item {
-            BandStep(3, stringResource(R.string.band_step_device)) {
-                BandText(
-                    if (status.address == null) {
-                        stringResource(R.string.band_device_none)
-                    } else {
-                        stringResource(R.string.band_device_selected, BandModels.displayName(status.name) ?: status.address)
-                    },
-                )
-                OutlinedButton(enabled = !scanning, onClick = {
-                    if (BandDirect.granted(context, BandDirect.SCAN_PERMISSIONS)) startScan() else scanPermission.launch(BandDirect.SCAN_PERMISSIONS)
-                }) { Text(stringResource(R.string.band_scan)) }
-                if (scanning) BandText(stringResource(R.string.band_scanning))
-                scanMessage?.let { BandText(stringResource(it)) }
-                found.forEach { band ->
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                BandDirect.setDevice(context, band.address, band.name)
-                                scanner.stop()
-                                scanning = false
-                                found.clear()
-                                refresh++
-                            }
-                            .padding(vertical = 8.dp),
+            BandCard(stringResource(R.string.band_saved_title)) {
+                if (saved.isEmpty()) BandText(stringResource(R.string.band_saved_empty))
+                saved.forEachIndexed { index, band ->
+                    val inUse = index == 0 && status.address != null
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
+                        Image(
+                            painterResource(deviceImage(band.model?.shape ?: BandModels.shapeOf(band.name))),
+                            contentDescription = null,
+                            modifier = Modifier.size(36.dp),
+                        )
+                        Column(Modifier.weight(1f)) {
+                            Text(band.label, style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                if (inUse) stringResource(R.string.band_saved_in_use) else band.address,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (inUse) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (!inUse) {
+                            TextButton(onClick = {
+                                BandDirect.use(context, band)
+                                picked()
+                            }) { Text(stringResource(R.string.band_saved_use)) }
+                            IconButton(onClick = {
+                                BandDirect.forget(context, band.address)
+                                refresh++
+                            }) {
+                                Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.band_saved_forget))
+                            }
+                        }
+                    }
+                }
+                if (!adding) {
+                    OutlinedButton(onClick = { adding = true }) { Text(stringResource(R.string.band_add_new)) }
+                }
+            }
+        }
+        if (adding || status.address == null) {
+            item {
+                BandCard(stringResource(R.string.band_add_new)) {
+                    BandText(stringResource(R.string.band_add_help))
+                    Button(enabled = !scanning, modifier = Modifier.fillMaxWidth(), onClick = {
+                        if (BandDirect.granted(context, BandDirect.SCAN_PERMISSIONS)) startScan() else scanPermission.launch(BandDirect.SCAN_PERMISSIONS)
+                    }) { Text(stringResource(R.string.band_scan)) }
+                    if (scanning) BandText(stringResource(R.string.band_scanning))
+                    scanMessage?.let { BandText(stringResource(it)) }
+                    found.forEach { band ->
                         val model = BandModels.find(band.name)
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    BandDirect.setDevice(context, band.address, band.name)
+                                    picked()
+                                }
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
                             Image(
                                 painterResource(deviceImage(model?.shape ?: BandModels.shapeOf(band.name))),
                                 contentDescription = null,
                                 modifier = Modifier.size(32.dp),
                             )
-                            Column {
-                                Text(model?.name ?: band.name, style = MaterialTheme.typography.bodyLarge)
+                            Column(Modifier.weight(1f)) {
+                                Text(BandModels.displayName(band.name) ?: band.address, style = MaterialTheme.typography.bodyLarge)
+                                val keyNote = stringResource(if (model?.needsKey == false) R.string.band_scan_no_key else R.string.band_scan_needs_key)
                                 Text(
-                                    if (model != null && !model.tested) stringResource(R.string.band_model_experimental, band.address) else band.address,
+                                    if (model != null && !model.tested) stringResource(R.string.band_model_experimental, keyNote) else keyNote,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
                     }
-                }
-                BandText(stringResource(R.string.band_address_help))
-                OutlinedTextField(
-                    value = addressText,
-                    onValueChange = { addressText = it.trim().uppercase() },
-                    label = { Text(stringResource(R.string.band_address_label)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedButton(enabled = addressText.isNotEmpty(), onClick = {
-                    addressInvalid = !BluetoothAdapter.checkBluetoothAddress(addressText)
-                    if (!addressInvalid) {
-                        BandDirect.setDevice(context, addressText, null)
-                        addressText = ""
-                        refresh++
+                    TextButton(onClick = { showManual = !showManual }) { Text(stringResource(R.string.band_manual_toggle)) }
+                    if (showManual) {
+                        BandText(stringResource(R.string.band_address_help))
+                        OutlinedTextField(
+                            value = addressText,
+                            onValueChange = { addressText = it.trim().uppercase() },
+                            label = { Text(stringResource(R.string.band_address_label)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        OutlinedButton(enabled = addressText.isNotEmpty(), onClick = {
+                            addressInvalid = !BluetoothAdapter.checkBluetoothAddress(addressText)
+                            if (!addressInvalid) {
+                                BandDirect.setDevice(context, addressText, null)
+                                addressText = ""
+                                picked()
+                            }
+                        }) { Text(stringResource(R.string.band_address_save)) }
+                        if (addressInvalid) BandText(stringResource(R.string.band_address_invalid))
                     }
-                }) { Text(stringResource(R.string.band_address_save)) }
-                if (addressInvalid) BandText(stringResource(R.string.band_address_invalid))
+                    if (status.address != null) {
+                        TextButton(onClick = {
+                            scanner.stop()
+                            scanning = false
+                            adding = false
+                        }) { Text(stringResource(R.string.cancel)) }
+                    }
+                }
+            }
+        }
+        if (status.address != null) {
+            item {
+                val label = BandModels.displayName(status.name) ?: currentModel?.name ?: status.address
+                BandCard(stringResource(R.string.band_current_title, label)) {
+                    val needsKey = status.needsKey
+                    when {
+                        !needsKey -> BandText(stringResource(R.string.band_no_key_needed))
+                        status.hasKey -> BandText(stringResource(R.string.band_key_ok))
+                        else -> BandText(stringResource(R.string.band_needs_key))
+                    }
+                    if (needsKey && status.hasKey) {
+                        TextButton(onClick = { showKey = !showKey }) { Text(stringResource(R.string.band_key_change)) }
+                    }
+                    if (needsKey && (!status.hasKey || showKey)) {
+                        val huami = currentModel?.family == BandFamily.Huami
+                        if (!huami) {
+                            val busy = cloud is CloudState.Starting || cloud is CloudState.Waiting || cloud is CloudState.Loading
+                            Button(enabled = !busy, onClick = {
+                                scope.launch {
+                                    cloud = CloudState.Starting
+                                    val client = XiaomiCloud()
+                                    val login = withContext(Dispatchers.IO) { client.startLogin() }
+                                    if (login == null) {
+                                        cloud = CloudState.Message(R.string.band_cloud_failed)
+                                        return@launch
+                                    }
+                                    val qr = withContext(Dispatchers.IO) {
+                                        client.qrImage(login)?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() }
+                                    }
+                                    cloud = CloudState.Waiting(login.loginUrl, qr)
+                                    if (!withContext(Dispatchers.IO) { client.waitForLogin(login) }) {
+                                        cloud = CloudState.Message(R.string.band_cloud_failed)
+                                        return@launch
+                                    }
+                                    cloud = CloudState.Loading
+                                    val devices = withContext(Dispatchers.IO) { client.devices() }
+                                    val match = devices.firstOrNull { it.address.equals(status.address, ignoreCase = true) }
+                                    cloud = when {
+                                        match != null -> saveCloudDevice(match)
+                                        devices.isEmpty() -> CloudState.Message(R.string.band_cloud_none)
+                                        devices.size == 1 -> saveCloudDevice(devices.first())
+                                        else -> CloudState.Devices(devices)
+                                    }
+                                    refresh++
+                                }
+                            }) { Text(stringResource(R.string.band_cloud_button)) }
+                            when (val state = cloud) {
+                                CloudState.Idle -> Unit
+                                CloudState.Starting -> BandText(stringResource(R.string.band_cloud_waiting))
+                                is CloudState.Waiting -> {
+                                    BandText(stringResource(R.string.band_cloud_help))
+                                    OutlinedButton(onClick = {
+                                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, state.loginUrl.toUri())) }
+                                    }) { Text(stringResource(R.string.band_cloud_open)) }
+                                    state.qr?.let { qr ->
+                                        Image(qr, contentDescription = null, modifier = Modifier.size(180.dp))
+                                        BandText(stringResource(R.string.band_cloud_qr))
+                                    }
+                                    BandText(stringResource(R.string.band_cloud_waiting))
+                                }
+                                CloudState.Loading -> BandText(stringResource(R.string.band_cloud_loading))
+                                is CloudState.Devices -> state.devices.forEach { device ->
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable {
+                                                cloud = saveCloudDevice(device)
+                                                refresh++
+                                            }
+                                            .padding(vertical = 8.dp),
+                                    ) {
+                                        Text(device.name, style = MaterialTheme.typography.bodyLarge)
+                                        Text(device.address, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                                is CloudState.Message -> BandText(state.arg?.let { stringResource(state.text, it) } ?: stringResource(state.text))
+                            }
+                        } else {
+                            Text(stringResource(R.string.band_zepp_title), style = MaterialTheme.typography.bodyLarge)
+                            BandText(stringResource(R.string.band_zepp_help))
+                            OutlinedTextField(
+                                value = zeppEmail,
+                                onValueChange = { zeppEmail = it.trim() },
+                                label = { Text(stringResource(R.string.band_zepp_email)) },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            OutlinedTextField(
+                                value = zeppPassword,
+                                onValueChange = { zeppPassword = it },
+                                label = { Text(stringResource(R.string.band_zepp_password)) },
+                                singleLine = true,
+                                visualTransformation = PasswordVisualTransformation(),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            Button(
+                                enabled = zepp != ZeppState.Loading && zeppEmail.isNotEmpty() && zeppPassword.isNotEmpty(),
+                                onClick = {
+                                    scope.launch {
+                                        zepp = ZeppState.Loading
+                                        val client = ZeppCloud()
+                                        val email = zeppEmail
+                                        val password = zeppPassword
+                                        val devices = withContext(Dispatchers.IO) { if (client.login(email, password)) client.devices() else null }
+                                        zeppPassword = ""
+                                        val match = devices?.firstOrNull { it.address.equals(status.address, ignoreCase = true) }
+                                        zepp = when {
+                                            devices == null -> ZeppState.Message(R.string.band_zepp_failed)
+                                            match != null -> saveZeppDevice(match)
+                                            devices.isEmpty() -> ZeppState.Message(R.string.band_cloud_none)
+                                            devices.size == 1 -> saveZeppDevice(devices.first())
+                                            else -> ZeppState.Devices(devices.sortedByDescending { it.active })
+                                        }
+                                        refresh++
+                                    }
+                                },
+                            ) { Text(stringResource(R.string.band_zepp_button)) }
+                            when (val state = zepp) {
+                                ZeppState.Idle -> Unit
+                                ZeppState.Loading -> BandText(stringResource(R.string.band_cloud_loading))
+                                is ZeppState.Devices -> state.devices.forEach { device ->
+                                    Text(
+                                        device.address,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable {
+                                                zepp = saveZeppDevice(device)
+                                                refresh++
+                                            }
+                                            .padding(vertical = 8.dp),
+                                    )
+                                }
+                                is ZeppState.Message -> BandText(state.arg?.let { stringResource(state.text, it) } ?: stringResource(state.text))
+                            }
+                        }
+                        Text(stringResource(R.string.band_key_manual), style = MaterialTheme.typography.bodyLarge)
+                        if (!huami) BandText(stringResource(R.string.band_key_help))
+                        OutlinedTextField(
+                            value = keyText,
+                            onValueChange = { keyText = it.trim() },
+                            label = { Text(stringResource(R.string.band_key_label)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        OutlinedButton(enabled = keyText.isNotEmpty(), onClick = {
+                            keyMessage = if (BandDirect.setKey(context, keyText)) R.string.band_key_saved else R.string.band_key_invalid
+                            if (keyMessage == R.string.band_key_saved) {
+                                keyText = ""
+                                showKey = false
+                            }
+                            refresh++
+                        }) { Text(stringResource(R.string.band_key_save)) }
+                        keyMessage?.let { BandText(stringResource(it)) }
+                    }
+                    Button(
+                        enabled = status.ready && !testing,
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        onClick = { connect() },
+                    ) { Text(stringResource(R.string.band_test)) }
+                    if (testing) BandText(stringResource(R.string.band_testing))
+                    val result = testResult ?: status.lastResult
+                    if (testResult == BandResult.Ok && status.enabled) {
+                        Text(stringResource(R.string.band_connected_on), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                    } else {
+                        result?.let { BandText(stringResource(BandDirect.resultText(it))) }
+                    }
+                    if (status.lastSyncMs > 0L) {
+                        val time = Instant.ofEpochMilli(status.lastSyncMs).atZone(ZoneId.systemDefault()).format(TIME_FORMAT)
+                        BandText(stringResource(R.string.band_last_sync, time))
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.band_enable), style = MaterialTheme.typography.bodyLarge)
+                            BandText(stringResource(R.string.band_enable_hint))
+                        }
+                        Switch(
+                            checked = status.enabled,
+                            enabled = status.ready || status.enabled,
+                            onCheckedChange = { enabled ->
+                                scope.launch {
+                                    actions.onBandDirectChange(enabled)
+                                    refresh++
+                                }
+                            },
+                        )
+                    }
+                }
             }
         }
         item {
-            BandStep(4, stringResource(R.string.band_step_test)) {
-                val ready = status.ready
-                Button(enabled = ready && !testing, onClick = {
-                    if (!BandDirect.granted(context, BandDirect.CONNECT_PERMISSIONS)) {
-                        connectPermission.launch(BandDirect.CONNECT_PERMISSIONS)
-                        return@Button
-                    }
-                    testing = true
-                    testResult = null
-                    scope.launch {
-                        val result = withContext(Dispatchers.IO) {
-                            BandDirect.sync(context.applicationContext, ReadSource.App, force = true).also {
-                                Widgets.updateAll(context.applicationContext)
-                            }
-                        }
-                        testing = false
-                        testResult = result
-                        refresh++
-                    }
-                }) { Text(stringResource(R.string.band_test)) }
-                if (testing) BandText(stringResource(R.string.band_testing))
-                (testResult ?: status.lastResult)?.let { BandText(stringResource(BandDirect.resultText(it))) }
-                if (status.lastSyncMs > 0L) {
-                    val time = Instant.ofEpochMilli(status.lastSyncMs).atZone(ZoneId.systemDefault()).format(TIME_FORMAT)
-                    BandText(stringResource(R.string.band_last_sync, time))
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.band_enable), style = MaterialTheme.typography.bodyLarge)
-                        BandText(stringResource(R.string.band_enable_hint))
-                    }
-                    Switch(
-                        checked = status.enabled,
-                        enabled = ready || status.enabled,
-                        onCheckedChange = { enabled ->
-                            scope.launch {
-                                actions.onBandDirectChange(enabled)
-                                refresh++
-                            }
-                        },
-                    )
-                }
+            BandCard(stringResource(R.string.band_step_about)) {
+                BandText(stringResource(R.string.band_about_text))
             }
         }
     }
@@ -419,10 +513,10 @@ private sealed interface ZeppState {
 }
 
 @Composable
-private fun BandStep(number: Int, title: String, content: @Composable () -> Unit) {
+private fun BandCard(title: String, content: @Composable () -> Unit) {
     Card {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.setup_step_title, number, title), style = MaterialTheme.typography.titleMedium)
+            Text(title, style = MaterialTheme.typography.titleMedium)
             content()
         }
     }

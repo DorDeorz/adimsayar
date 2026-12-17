@@ -144,6 +144,17 @@ class WearFitSessionTest {
     }
 
     @Test
+    fun batteryReportGivesLevel() {
+        val s = session()
+        s.onReport(bytes(0xab, 0, 5, 0xff, 0x91, 0x80, 0, 80))
+        assertEquals(80, s.battery)
+        assertEquals(false, s.charging)
+        s.onReport(bytes(0xab, 0, 5, 0xff, 0x91, 0x80, 1, 60))
+        assertEquals(60, s.battery)
+        assertEquals(true, s.charging)
+    }
+
+    @Test
     fun repeatedHeartReportCountsOnce() {
         val s = session()
         val heart = bytes(0xab, 0, 9, 0xff, 0x51, 0x11, 26, 10, 25, 9, 30, 72)

@@ -21,6 +21,12 @@ class WearFitSession(private val zone: ZoneId = ZoneId.systemDefault(), private 
     var reports: Int = 0
         private set
 
+    /** Battery percent and charging flag from the watch's battery report (it sends one on connect). */
+    var battery: Int? = null
+        private set
+    var charging: Boolean? = null
+        private set
+
     fun request(since: LocalDateTime): ByteArray {
         val year = (since.year - 2000).coerceIn(0, 255)
         return frame(
@@ -38,6 +44,13 @@ class WearFitSession(private val zone: ZoneId = ZoneId.systemDefault(), private 
         val args = value.copyOfRange(6, value.size)
         val group = value[4]
         val sub = value[5]
+        if (group == RPRT_BATTERY) {
+            if (args.size >= 2 && u(args[1]) in 0..100) {
+                battery = u(args[1])
+                charging = args[0].toInt() == 1
+            }
+            return
+        }
         if (group != CMD_REQUEST_FITNESS) return
         when (sub) {
             SUB_FITNESS -> if (args.size >= 3) todayTotal = u(args[1]) * 0x100 + u(args[2])
@@ -121,6 +134,7 @@ class WearFitSession(private val zone: ZoneId = ZoneId.systemDefault(), private 
         const val SUB_FITNESS: Byte = 0x08
         const val SUB_HEART: Byte = 0x11
         const val SUB_STEPS: Byte = 0x20
+        const val RPRT_BATTERY: Byte = 0x91.toByte()
 
         private fun u(b: Byte) = b.toInt() and 0xff
 

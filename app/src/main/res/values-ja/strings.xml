@@ -778,7 +778,6 @@
     <string name="band_key_label">キー(32 文字)</string>
     <string name="band_key_save">保存</string>
     <string name="band_key_saved">キーを保存しました</string>
-    <string name="band_key_not_needed">HK シリーズ (WearFit Pro) の時計にキーは不要です。この手順を飛ばし、手順 3 で時計を選んでください。先に WearFit Pro の「付近のデバイス」権限をオフにしてください。オンのままだと時計がそちらに接続されたままになります。</string>
     <string name="band_key_invalid">キーは 32 文字(0-9、a-f)にしてください</string>
     <string name="band_step_device">バンド</string>
     <string name="band_device_none">まだバンドが選択されていません。</string>
@@ -1341,6 +1340,10 @@
     <string name="onboarding_start">はじめる</string>
     <string-array name="release_notes_0_25_0">
         <item>試験的: HK シリーズの WearFit Pro 時計 (例: HK10 Pro+) を直接接続できます。キーは不要で、時計から 1 時間ごとの歩数と心拍履歴を読み取ります。</item>
+        <item>ウォッチ接続画面がシンプルになりました。先にウォッチを選び、キーは必要な場合だけ求められ、「接続してテスト」に成功するとウォッチが有効になります</item>
+        <item>複数のウォッチを保存でき、「マイウォッチ」からワンタップで切り替えられます。キーは保存されます</item>
+        <item>日の画面で、どの歩数がどのウォッチから来たかがわかります</item>
+        <item>HKウォッチのバッテリー残量を読み取ります</item>
     </string-array>
     <string-array name="release_notes_0_24_0">
         <item>スマホとバンドの歩数を1分ごとに統合するようになりました。バンド装着中はバンドの歩数、外している間はスマホの歩数を数えます。日の画面で、1時間ごとにどの歩数がバンドとスマホから来たか、バンドを着けていた時間が表示されます</item>
@@ -1408,4 +1411,22 @@
         <item>アプリのロック（PIN・指紋・顔）とシンプル表示（設定→外観と言語）</item>
         <item>新規インストール時のようこそ画面：目標、身長と体重、許可</item>
     </string-array>
+    <string name="band_saved_title">マイウォッチ</string>
+    <string name="band_saved_empty">まだウォッチがありません。下から追加してください。</string>
+    <string name="band_saved_in_use">使用中</string>
+    <string name="band_saved_use">これを使う</string>
+    <string name="band_saved_forget">リストから削除</string>
+    <string name="band_add_new">新しいウォッチを追加</string>
+    <string name="band_add_help">1. ウォッチをスマホの近くに置き、画面をオンにします。\n2. ウォッチ用アプリ (Mi Fitness、Zepp Life、WearFit Pro) の「付近のデバイス」権限をオフにします。オンのままだとウォッチがそのアプリに接続されたままになります。\n3. 検索をタップし、リストからウォッチを選びます。</string>
+    <string name="band_current_title">現在のウォッチ: %1$s</string>
+    <string name="band_needs_key">このウォッチにはキーが必要です。下のいずれかの方法を使い、「接続してテスト」をタップしてください。</string>
+    <string name="band_no_key_needed">このウォッチはキー不要です。「接続してテスト」をタップするだけです。</string>
+    <string name="band_key_ok">キーを保存しました。「接続してテスト」をタップしてください。</string>
+    <string name="band_key_change">キーを変更</string>
+    <string name="band_connected_on">接続しました。歩数はこのウォッチから読み取られます。</string>
+    <string name="band_manual_toggle">詳細: アドレスを手入力</string>
+    <string name="band_scan_needs_key">キーが必要</string>
+    <string name="band_scan_no_key">キー不要</string>
+    <string name="source_device_steps">%1$s: %2$s</string>
+    <string name="source_device_unknown">以前のウォッチ</string>
 </resources>

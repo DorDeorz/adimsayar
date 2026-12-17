@@ -779,7 +779,6 @@
     <string name="band_key_label">Anahtar (32 karakter)</string>
     <string name="band_key_save">Kaydet</string>
     <string name="band_key_saved">Anahtar kaydedildi</string>
-    <string name="band_key_not_needed">HK serisi (WearFit Pro) saatler anahtar istemez. Bu adımı geç, 3. adımda saati seç. Önce WearFit Pro\'nun \"Yakındaki cihazlar\" iznini kapat, yoksa saat ona bağlı kalır.</string>
     <string name="band_key_invalid">Anahtar 32 karakter olmalı (0-9, a-f)</string>
     <string name="band_step_device">Bileklik</string>
     <string name="band_device_none">Henüz bileklik seçilmedi.</string>
@@ -1342,6 +1341,10 @@
     <string name="onboarding_start">Başla</string>
     <string-array name="release_notes_0_25_0">
         <item>Deneysel: HK serisi WearFit Pro saatleri (örneğin HK10 Pro+) doğrudan bağlanabiliyor. Anahtar gerekmez; saatten saatlik adım ve nabız geçmişi okunur.</item>
+        <item>Saat bağlama ekranı sadeleşti: önce saati seç, anahtar yalnızca gereken saatlerde istenir, \"Bağlan ve dene\" başarılı olunca saat kendiliğinden açılır</item>
+        <item>Birden çok saat kaydedilebilir; \"Saatlerim\" listesinden tek dokunuşla saatler arasında geçilir, anahtarlar saklanır</item>
+        <item>Gün ekranı hangi adımların hangi saatten geldiğini gösterir</item>
+        <item>HK saatlerin pil seviyesi okunur</item>
     </string-array>
     <string-array name="release_notes_0_24_0">
         <item>Telefon ve bileklik adımları artık dakika dakika birleşiyor: bileklik takılıyken bilekliğin, çıkarınca telefonun adımları sayılır. Gün ekranında saat saat hangi adımın bileklikten, hangisinin telefondan geldiği ve bilekliğin ne kadar takılı kaldığı görünür</item>
@@ -1409,4 +1412,22 @@
         <item>Uygulama kilidi (PIN, parmak izi ya da yüz) ve sade görünüm (Ayarlar → Görünüm ve dil)</item>
         <item>İlk açılış rehberi: yeni kurulumda hedef, boy-kilo ve izin</item>
     </string-array>
+    <string name="band_saved_title">Saatlerim</string>
+    <string name="band_saved_empty">Henüz saat eklenmedi. Aşağıdan yeni saat ekle.</string>
+    <string name="band_saved_in_use">Kullanılıyor</string>
+    <string name="band_saved_use">Bunu kullan</string>
+    <string name="band_saved_forget">Listeden çıkar</string>
+    <string name="band_add_new">Yeni saat ekle</string>
+    <string name="band_add_help">1. Saati telefonun yanına koy ve ekranını aç.\n2. Saatin kendi uygulamasının (Mi Fitness, Zepp Life, WearFit Pro) \"Yakındaki cihazlar\" iznini kapat, yoksa saat ona bağlı kalır.\n3. \"Bileklik ara\"ya bas ve listede saatine dokun.</string>
+    <string name="band_current_title">Şu anki saat: %1$s</string>
+    <string name="band_needs_key">Bu saat için anahtar gerekiyor. Aşağıdaki yollardan birini kullan, sonra \"Bağlan ve dene\"ye bas.</string>
+    <string name="band_no_key_needed">Bu saat anahtar istemez. \"Bağlan ve dene\"ye basman yeterli.</string>
+    <string name="band_key_ok">Anahtar kayıtlı. \"Bağlan ve dene\"ye bas.</string>
+    <string name="band_key_change">Anahtarı değiştir</string>
+    <string name="band_connected_on">Bağlandı. Adımlar artık bu saatten okunuyor.</string>
+    <string name="band_manual_toggle">Gelişmiş: adresi elle gir</string>
+    <string name="band_scan_needs_key">Anahtar gerekir</string>
+    <string name="band_scan_no_key">Anahtar gerekmez</string>
+    <string name="source_device_steps">%1$s: %2$s</string>
+    <string name="source_device_unknown">Önceki saat</string>
 </resources>
