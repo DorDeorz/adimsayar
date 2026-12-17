@@ -15,9 +15,10 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 
 data class DaySteps(val date: LocalDate, val steps: Long)
 
@@ -86,6 +87,10 @@ class StepRepository private constructor(private val context: Context) {
 
     suspend fun saveBandHours(file: Long, hours: Map<LocalDateTime, Long>) =
         dao.upsertBandHours(hours.map { (hour, steps) -> BandHour(hour.toString(), file, steps) })
+
+    /** Drops [file]'s band hours from [fromEpoch] on, before the file writes them again. */
+    suspend fun dropBandHours(file: Long, fromEpoch: Long, zone: ZoneId = ZoneId.systemDefault()): Int =
+        dao.deleteBandHours(file, Instant.ofEpochSecond(fromEpoch).atZone(zone).toLocalDateTime().truncatedTo(ChronoUnit.HOURS).toString())
 
     /**
      * The 0.25.0 test build stored WearFit hours under the request's start (a local midnight) and could

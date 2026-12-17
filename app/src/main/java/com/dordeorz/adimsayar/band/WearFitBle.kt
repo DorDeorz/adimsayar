@@ -16,6 +16,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.util.UUID
 
 /**
@@ -140,7 +141,12 @@ class WearFitBand(
         summary = session.summary
         if (!heard) return BandResult.Timeout
         val minutes = session.minutes()
-        if (minutes.isNotEmpty()) store(BandFile(XiaomiFileId(FILE_ID, 0, 0, 0), minutes, hourlyOnly = true))
+        if (minutes.isNotEmpty() || session.todayTotal != null) store(
+            BandFile(
+                XiaomiFileId(FILE_ID, 0, 0, 0), minutes, hourlyOnly = true,
+                replaceFrom = since.atZone(ZoneId.systemDefault()).toEpochSecond(),
+            ),
+        )
         return BandResult.Ok
     }
 

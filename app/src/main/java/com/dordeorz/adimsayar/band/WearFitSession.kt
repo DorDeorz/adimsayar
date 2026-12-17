@@ -57,20 +57,28 @@ class WearFitSession(private val zone: ZoneId = ZoneId.systemDefault(), private 
     }
 
     /**
-     * Steps per hour. The watch sends each hour's value as the day's running total (seen on an HK10 Pro Max:
-     * 491, 1378, … 7142, then 7142 again for the quiet hours). A value below the one before means the
-     * total started again, so that value counts as it is. Today's total from the fitness report tops up
-     * the current hour, so the count is live even before the hour closes.
+     * Steps per hour. Each value is the day's running total at the start of its hour, as an HK10 Pro Max
+     * sends it: 15 Dec 13:00 = 491, … 23:00 = 7142, and 16 Dec 00:00 = 7142 again, which closes the 15th
+     * (the count starts from 0 right after it). So an hour's steps are the next value minus its own, and
+     * the 00:00 value closes the day before. A value below the one before means the total started again.
+     * Today's total from the fitness report tops up the current hour, so the count is live.
      */
     fun hours(): Map<LocalDateTime, Long> {
         val result = HashMap<LocalDateTime, Long>()
-        for ((_, samples) in stepSamples.entries.groupBy { it.key.toLocalDate() }) {
-            var previous = 0
-            for ((hour, value) in samples) {
-                val steps = if (value >= previous) value - previous else value
-                previous = value
-                if (steps > 0) result[hour] = steps.toLong()
+        fun add(hour: LocalDateTime, steps: Int) {
+            if (steps > 0) result[hour] = (result[hour] ?: 0L) + steps
+        }
+        var previous: Pair<LocalDateTime, Int>? = null
+        for ((time, value) in stepSamples) {
+            val last = previous
+            val midnight = time.hour == 0
+            when {
+                // The first value of a day with no point before it: counted from midnight, in the hour before it.
+                last == null || last.first.toLocalDate() != time.toLocalDate() && !(midnight && last.first.toLocalDate() == time.toLocalDate().minusDays(1)) ->
+                    if (!midnight) add(time.minusHours(1), value)
+                else -> add(last.first, if (value >= last.second) value - last.second else value)
             }
+            previous = time to if (midnight) 0 else value
         }
         val total = todayTotal ?: return result
         val current = now().withMinute(0).withSecond(0).withNano(0)

@@ -8,8 +8,8 @@ WearFit Pro saatleri (HK serisi, örneğin HK10 Pro Max / Pro+) doğrudan bağla
 
 - Protokol Gadgetbridge'in MakibesHR3/WearFit koduna dayanıyor: Nordic UART tarzı servis (`6e400002` yazma, `6e400003` bildirim), anahtar ve eşleştirme yok. Saate yalnızca geçmiş isteği (`0x51`) gider; saat, ayar ve firmware komutu gönderilmez.
 - Saatlik adımlar ve nabız örnekleri okunur; bugünün toplamı içinde bulunulan saate eklenir. Saat dakika kaydı vermediği için bu saatler bütünüyle saatten sayılır (`BandFile.hourlyOnly`): o saatte telefon adımı üstüne eklenmez.
-- Saat adımı günün birikmiş toplamı olarak gönderiyor (HK10 Pro Max'te görüldü: 491, 1378, … 7142). Her saat bir öncekinden farkı alır; toplam düşerse yeniden başlamış sayılır. Tüm WearFit saatleri tek dosya kimliğiyle (`WearFitBand.FILE_ID`) yazılır, böylece her eşitleme okuduğu saatlerin üstüne yazar; dün de yeniden okunur.
-- İlk test sürümünün yazdığı hatalı saatler (gün başı dosya kimliğiyle, dosya gününden 2+ gün sonrası) bir kez silinir ve son 7 gün yeniden okunur.
+- Saat her saatin başında günün birikmiş toplamını gönderiyor (HK10 Pro Max'te görüldü: 15 Aralık 13:00 = 491 … 23:00 = 7142, 16 Aralık 00:00 = 7142). Bir saatin adımı = sonraki değer − kendi değeri; 00:00 değeri bir önceki günü kapatır, o güne adım yazılmaz. Toplam düşerse yeniden başlamış sayılır. Tüm WearFit saatleri tek dosya kimliğiyle (`WearFitBand.FILE_ID`) yazılır ve her eşitleme okuduğu aralıktaki eski saatleri silip yeniden yazar (`BandFile.replaceFrom`); dün de yeniden okunur.
+- Test sürümlerinin yazdığı hatalı saatler (gün başı dosya kimliğiyle dosya gününden 2+ gün sonrası, ve tüm `FILE_ID` saatleri) bir kez silinir ve son 7 gün yeniden okunur.
 - Saatin arama kısmı ("… Call" adlı ikinci Bluetooth cihazı) listede gösterilmez; HK adları büyük/küçük harf ayırmadan tanınır.
 - Kurulum ekranında anahtar adımı bu saatler için atlanabilir. Bağlantı açık tutulmaz; eşitleme her seferinde bağlanıp kopar.
 - Tanılama: `adb logcat -s FitWrenBand:I` servis listesini ve raporları hex olarak yazar.

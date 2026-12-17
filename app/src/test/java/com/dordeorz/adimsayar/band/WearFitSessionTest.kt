@@ -31,45 +31,55 @@ class WearFitSessionTest {
     }
 
     @Test
-    fun runningDayTotalsBecomeHourlySteps() {
+    fun runningTotalsAtHourStartsBecomeHourlySteps() {
         val s = session()
-        s.onReport(steps(24, 9, 500))
-        s.onReport(steps(24, 10, 1500))
-        s.onReport(steps(24, 18, 4000))
+        s.onReport(steps(24, 0, 0))
+        s.onReport(steps(24, 9, 0))
+        s.onReport(steps(24, 10, 500))
+        s.onReport(steps(24, 11, 1500))
+        s.onReport(steps(25, 0, 4000))
         val hours = s.hours()
         assertEquals(500L, hours[LocalDateTime.of(2026, 10, 24, 9, 0)])
         assertEquals(1000L, hours[LocalDateTime.of(2026, 10, 24, 10, 0)])
-        assertEquals(2500L, hours[LocalDateTime.of(2026, 10, 24, 18, 0)])
+        // 11:00 to midnight: the 00:00 value of the 25th closes the 24th.
+        assertEquals(2500L, hours[LocalDateTime.of(2026, 10, 24, 11, 0)])
+        assertEquals(4000L, hours.values.sum())
     }
 
     @Test
-    fun fallingValuesAreReadAsPerHourCounts() {
+    fun totalThatStartsAgainIsNotSummedUp() {
         val s = session()
-        s.onReport(steps(24, 9, 800))
-        s.onReport(steps(24, 10, 200))
-        val hours = s.hours()
-        assertEquals(800L, hours[LocalDateTime.of(2026, 10, 24, 9, 0)])
-        assertEquals(200L, hours[LocalDateTime.of(2026, 10, 24, 10, 0)])
+        s.onReport(steps(24, 0, 0))
+        s.onReport(steps(24, 9, 3000))
+        s.onReport(steps(24, 10, 5000))
+        s.onReport(steps(24, 11, 200))
+        s.onReport(steps(24, 12, 900))
+        assertEquals(3000L + 2000L + 200L + 700L, s.hours().values.sum())
     }
 
     @Test
     fun todayTotalTopsUpCurrentHour() {
         val s = session()
-        s.onReport(steps(25, 9, 300))
-        s.onReport(steps(25, 11, 1300))
+        s.onReport(steps(25, 0, 0))
+        s.onReport(steps(25, 9, 0))
+        s.onReport(steps(25, 10, 300))
+        s.onReport(steps(25, 12, 1300))
         s.onReport(total(2000))
         val hours = s.hours()
         assertEquals(300L, hours[LocalDateTime.of(2026, 10, 25, 9, 0)])
-        assertEquals(1000L, hours[LocalDateTime.of(2026, 10, 25, 11, 0)])
+        assertEquals(1000L, hours[LocalDateTime.of(2026, 10, 25, 10, 0)])
         assertEquals(700L, hours[LocalDateTime.of(2026, 10, 25, 14, 0)])
+        assertEquals(2000L, hours.filterKeys { it.toLocalDate().dayOfMonth == 25 }.values.sum())
     }
 
     @Test
-    fun realHk10DayBecomesHourlySteps() {
-        // 15 Dec 2026 as an HK10 Pro Max sent it (13:00–23:00); the day ends at 7142.
+    fun realHk10DaysBecomeHourlySteps() {
+        // 15–17 Dec 2026 as an HK10 Pro Max sent them; the 15th closes at 7142, the 16th at 5789.
         val s = WearFitSession(zone) { LocalDateTime.of(2026, 12, 17, 2, 45) }
-        listOf(
-            "ab0019ff51201a0c0f0c00000000000000000000000000000000000000",
+        val zero = "000000000000000000000000000000000000"
+        val lines = ArrayList<String>()
+        (0..12).forEach { lines += "ab0019ff51201a0c0f%02x".format(it) + zero }
+        lines += listOf(
             "ab0019ff51201a0c0f0d0001eb000010000000000000000000000001",
             "ab0019ff51201a0c0f0e00056200002f000000000000000000000202",
             "ab0019ff51201a0c0f0f00089e00004b000000000000000000000203",
@@ -81,23 +91,35 @@ class WearFitSessionTest {
             "ab0019ff51201a0c0f15001be60000f5000000000000000000000909",
             "ab0019ff51201a0c0f16001be60000f5000000000000000000000909",
             "ab0019ff51201a0c0f17001be60000f5000000000000000000000909",
-        ).forEach { s.onReport(hex(it)) }
+            "ab0019ff51201a0c1000001be6000000000000000000000000000a0a",
+        )
+        (1..9).forEach { lines += "ab0019ff51201a0c10%02x".format(it) + zero }
+        lines += listOf(
+            "ab0019ff51201a0c100a00012700000a000000000000000000000001",
+            "ab0019ff51201a0c100b0003ef000022000000000000000000000102",
+            "ab0019ff51201a0c100c0003ef000022000000000000000000000102",
+            "ab0019ff51201a0c100d00047a000027000000000000000000000103",
+            "ab0019ff51201a0c100e000c3e00006b000000000000000000000204",
+            "ab0019ff51201a0c100f000ef7000083000000000000000000000205",
+            "ab0019ff51201a0c101000144a0000b2000000000000000000000806",
+            "ab0019ff51201a0c10110015fd0000c1000000000000000000000907",
+        )
+        (0x12..0x17).forEach { lines += "ab0019ff51201a0c10%02x0015fd0000c1000000000000000000000907".format(it) }
+        lines += listOf(
+            "ab0019ff51201a0c110000169d000000000000000000000000000a08",
+            "ab0019ff51201a0c1101" + zero,
+            "ab0019ff51201a0c1102000010000000000000000000000000000000",
+        )
+        lines.forEach { s.onReport(hex(it)) }
+        s.onReport(total(16))
         val hours = s.hours()
-        assertEquals(7142L, hours.values.sum())
-        assertEquals(491L, hours[LocalDateTime.of(2026, 12, 15, 13, 0)])
-        assertEquals(887L, hours[LocalDateTime.of(2026, 12, 15, 14, 0)])
-        assertNull(hours[LocalDateTime.of(2026, 12, 15, 22, 0)])
-    }
-
-    @Test
-    fun totalThatStartsAgainIsNotSummedUp() {
-        val s = session()
-        s.onReport(steps(24, 9, 3000))
-        s.onReport(steps(24, 10, 5000))
-        s.onReport(steps(24, 11, 200))
-        s.onReport(steps(24, 12, 900))
-        val hours = s.hours()
-        assertEquals(3000L + 2000L + 200L + 700L, hours.values.sum())
+        fun day(d: Int) = hours.filterKeys { it.toLocalDate().dayOfMonth == d }.values.sum()
+        assertEquals(7142L, day(15))
+        assertEquals(5789L, day(16))
+        assertEquals(16L, day(17))
+        assertEquals(491L, hours[LocalDateTime.of(2026, 12, 15, 12, 0)])
+        assertEquals(160L, hours[LocalDateTime.of(2026, 12, 16, 23, 0)])
+        assertNull(hours[LocalDateTime.of(2026, 12, 16, 0, 0)])
     }
 
     @Test

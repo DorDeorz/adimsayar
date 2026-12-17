@@ -46,7 +46,7 @@ object BandDirect {
     private const val KEY_NEXT_JOB = "band_direct_next_job"
     private const val KEY_HUAMI_SINCE = "band_direct_huami_since"
     private const val KEY_WEARFIT_SINCE = "band_direct_wearfit_since"
-    private const val KEY_WEARFIT_CLEANED = "band_direct_wearfit_cleaned"
+    private const val KEY_WEARFIT_CLEANED = "band_direct_wearfit_cleaned_2"
     private const val KEY_FAMILY = "band_direct_family"
     private const val HUAMI_FIRST_DAYS = 7L
     private const val APP_INTERVAL_MS = 5 * 60 * 1000L
@@ -151,7 +151,10 @@ object BandDirect {
             val summary: String
             if (model?.family == BandFamily.WearFit) {
                 if (!p.getBoolean(KEY_WEARFIT_CLEANED, false)) {
-                    if (StepRepository.get(context).dropOldWearFitHours() > 0) remerge(context)
+                    // Earlier test builds read the watch's totals one hour off; read everything again.
+                    val repository = StepRepository.get(context)
+                    val removed = repository.dropOldWearFitHours() + repository.dropBandHours(WearFitBand.FILE_ID, 0L)
+                    if (removed > 0) remerge(context)
                     p.edit {
                         putBoolean(KEY_WEARFIT_CLEANED, true)
                         remove(KEY_WEARFIT_SINCE)
@@ -235,6 +238,7 @@ object BandDirect {
             } else if (file.samplesOnly) {
                 BandHealth.saveMinutes(context, file.minutes)
             } else {
+                file.replaceFrom?.let { StepRepository.get(context).dropBandHours(file.source.epochSeconds, it) }
                 StepRepository.get(context).saveBandHours(file.source.epochSeconds, hourly(file))
                 if (!file.hourlyOnly) {
                     StepRepository.get(context).saveBandMinutes(file.minutes.filter { it.worn }.map { it.epochSeconds to it.steps })
