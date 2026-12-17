@@ -88,12 +88,15 @@ class StepRepository private constructor(private val context: Context) {
     suspend fun saveBandHours(file: Long, hours: Map<LocalDateTime, Long>) =
         dao.upsertBandHours(hours.map { (hour, steps) -> BandHour(hour.toString(), file, steps) })
 
-    /** Drops [file]'s band hours from [fromEpoch] up to [untilEpoch] (exclusive), before the file writes them again. */
-    suspend fun dropBandHours(file: Long, fromEpoch: Long, untilEpoch: Long, zone: ZoneId = ZoneId.systemDefault()): Int {
-        fun hour(epoch: Long) = Instant.ofEpochSecond(epoch).atZone(zone).toLocalDateTime().truncatedTo(ChronoUnit.HOURS).toString()
-        val until = if (untilEpoch >= MAX_EPOCH) "9999" else hour(untilEpoch)
-        return dao.deleteBandHours(file, hour(fromEpoch), until)
-    }
+    /** Replaces [file]'s band hours in [range] (epoch seconds, end exclusive) with [hours], all or nothing. */
+    suspend fun replaceBandHours(file: Long, range: LongRange, hours: Map<LocalDateTime, Long>, zone: ZoneId = ZoneId.systemDefault()) =
+        dao.replaceBandHours(
+            file, hourText(range.first, zone), hourText(range.last + 1, zone),
+            hours.map { (hour, steps) -> BandHour(hour.toString(), file, steps) },
+        )
+
+    private fun hourText(epoch: Long, zone: ZoneId): String =
+        if (epoch >= MAX_EPOCH) "9999" else Instant.ofEpochSecond(epoch).atZone(zone).toLocalDateTime().truncatedTo(ChronoUnit.HOURS).toString()
 
     /**
      * The 0.25.0 test build stored WearFit hours under the request's start (a local midnight) and could

@@ -237,8 +237,12 @@ object BandDirect {
             } else if (file.samplesOnly) {
                 BandHealth.saveMinutes(context, file.minutes)
             } else {
-                file.replaceRange?.let { StepRepository.get(context).dropBandHours(file.source.epochSeconds, it.first, it.last + 1) }
-                StepRepository.get(context).saveBandHours(file.source.epochSeconds, hourly(file))
+                val range = file.replaceRange
+                if (range != null) {
+                    StepRepository.get(context).replaceBandHours(file.source.epochSeconds, range, hourly(file))
+                } else {
+                    StepRepository.get(context).saveBandHours(file.source.epochSeconds, hourly(file))
+                }
                 if (!file.hourlyOnly) {
                     StepRepository.get(context).saveBandMinutes(file.minutes.filter { it.worn }.map { it.epochSeconds to it.steps })
                 }

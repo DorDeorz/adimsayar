@@ -314,6 +314,13 @@ abstract class DailyStepsDao {
     @Query("DELETE FROM band_hours WHERE file = :file AND hour >= :from AND hour < :until")
     abstract suspend fun deleteBandHours(file: Long, from: String, until: String): Int
 
+    /** Replaces [file]'s hours in [from, until) with [hours] in one transaction, so a failed write keeps the old ones. */
+    @Transaction
+    open suspend fun replaceBandHours(file: Long, from: String, until: String, hours: List<BandHour>) {
+        deleteBandHours(file, from, until)
+        upsertBandHours(hours)
+    }
+
     // MAX, not SUM: older versions stored the same hour under several file ids (one per request
     // the band answered with the same day file), and summing them counted those steps many times.
     @Query("SELECT hour, MAX(steps) AS steps FROM band_hours WHERE hour >= :from GROUP BY hour")
