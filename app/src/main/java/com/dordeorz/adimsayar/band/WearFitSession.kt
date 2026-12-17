@@ -101,8 +101,10 @@ class WearFitSession(private val zone: ZoneId = ZoneId.systemDefault(), private 
         val firstSample = stepSamples.keys.firstOrNull() ?: return null
         // A first value that is not at midnight is credited to the hour before it (see hours()).
         val first = if (firstSample.hour == 0) firstSample else firstSample.minusHours(1)
-        val last = (hours().keys + stepSamples.lastKey()).max()
-        return first.atZone(zone).toEpochSecond() until last.plusHours(1).atZone(zone).toEpochSecond()
+        // Up to the newest sample's hour, which only gets a value once a later sample (or today's total) closes it.
+        val end = maxOf(hours().keys.maxOrNull()?.plusHours(1) ?: first, stepSamples.lastKey())
+        if (!end.isAfter(first)) return null
+        return first.atZone(zone).toEpochSecond() until end.atZone(zone).toEpochSecond()
     }
 
     val hasData: Boolean get() = stepSamples.isNotEmpty() || heartSamples.isNotEmpty() || (todayTotal ?: 0) > 0

@@ -174,13 +174,15 @@ class WearFitSessionTest {
         s.onReport(steps(24, 10, 500))
         val range = s.stepRange()!!
         assertEquals(LocalDateTime.of(2026, 10, 24, 0, 0).atZone(zone).toEpochSecond(), range.first)
-        assertEquals(LocalDateTime.of(2026, 10, 24, 11, 0).atZone(zone).toEpochSecond(), range.last + 1)
+        // 10:00 has no value yet (no later sample closes it), so it is left alone.
+        assertEquals(LocalDateTime.of(2026, 10, 24, 10, 0).atZone(zone).toEpochSecond(), range.last + 1)
     }
 
     @Test
     fun stepRangeIncludesTheHourCreditedBeforeALateFirstValue() {
         val s = session()
         s.onReport(steps(24, 10, 500))
+        s.onReport(steps(24, 11, 800))
         assertEquals(LocalDateTime.of(2026, 10, 24, 9, 0).atZone(zone).toEpochSecond(), s.stepRange()!!.first)
     }
 }
