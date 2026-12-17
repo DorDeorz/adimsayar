@@ -366,7 +366,7 @@ abstract class DailyStepsDao {
         FloorDay::class,
         BandStepMinute::class,
     ],
-    version = 9,
+    version = 10,
     exportSchema = false,
 )
 abstract class StepDatabase : RoomDatabase() {
@@ -432,6 +432,12 @@ abstract class StepDatabase : RoomDatabase() {
         private val MIGRATION_8_9 = object : Migration(8, 9) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE `band_hours` ADD COLUMN `device` TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        // Separate from 8 → 9: a 0.25.0 test build already ran that one on the phone.
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE `band_samples` ADD COLUMN `systolic` INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE `band_samples` ADD COLUMN `diastolic` INTEGER NOT NULL DEFAULT 0")
             }
@@ -451,7 +457,7 @@ abstract class StepDatabase : RoomDatabase() {
 
         fun get(context: Context): StepDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, StepDatabase::class.java, "adimsayar.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
                 .build()
                 .also { instance = it }
         }

@@ -19,7 +19,7 @@ WearFit Pro saatleri (HK serisi, örneğin HK10 Pro Max / Pro+) doğrudan bağla
 - `band_hours` tablosuna `device` sütunu eklendi (MIGRATION_8_9); her saat satırı onu gönderen saatin adıyla yazılır. Gün ekranında bileklik adımları saat adına göre ayrı ayrı görünür; eski satırlar "Önceki saat" olarak gösterilir.
 - HK saatlerin pil raporu (`0x91`: şarj, yüzde) okunup pil kartına yazılır (HK10 Pro Max bu raporu bağlanınca göndermedi; doğrulanmadı).
 - HK10 Pro Max'in saatlik raporları çözüldü: `51 12` = SpO2 (değer iki kez), `51 14` = tansiyon (büyük/küçük, mmHg), `51 11` = nabız. `51 0b` (25–58 arası tek değer, iki kez) henüz kullanılmıyor (stres ya da HRV). Uyku bu istekle gelmiyor.
-- `band_samples` tablosuna `systolic` ve `diastolic` sütunları eklendi (MIGRATION_8_9). Sağlık sayfasında günlük ortalama tansiyon kartı.
+- `band_samples` tablosuna `systolic` ve `diastolic` sütunları eklendi (MIGRATION_9_10, veritabanı v10). Sağlık sayfasında günlük ortalama tansiyon kartı.
 
 ## 0.24.0
 
