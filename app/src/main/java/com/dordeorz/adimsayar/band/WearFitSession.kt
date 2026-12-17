@@ -207,7 +207,7 @@ class WearFitSession(private val zone: ZoneId = ZoneId.systemDefault(), private 
         private val PLAIN = mapOf(
             'ı' to "i", 'İ' to "I", 'ş' to "s", 'Ş' to "S", 'ğ' to "g", 'Ğ' to "G",
             'ü' to "u", 'Ü' to "U", 'ö' to "o", 'Ö' to "O", 'ç' to "c", 'Ç' to "C",
-            '\n' to " ", '’' to "'", '“' to "\"", '”' to "\"",
+            '\n' to " ", '\t' to " ", '’' to "'", '“' to "\"", '”' to "\"",
         )
 
         fun plain(text: String): String {

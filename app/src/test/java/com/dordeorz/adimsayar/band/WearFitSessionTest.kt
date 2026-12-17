@@ -188,6 +188,7 @@ class WearFitSessionTest {
     fun turkishLettersBecomePlain() {
         assertEquals("Gunaydin, cicek sogus", WearFitSession.plain("Günaydın, çiçek soğuş"))
         assertEquals("Selam", WearFitSession.plain("Selam 👋"))
+        assertEquals("a b", WearFitSession.plain("a\tb"))
     }
 
     @Test

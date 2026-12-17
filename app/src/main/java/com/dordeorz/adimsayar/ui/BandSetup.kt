@@ -447,8 +447,9 @@ fun BandSetupScreen(actions: MainActions, onClose: () -> Unit) {
                             }
                             refresh++
                         }) { Text(stringResource(R.string.band_key_save)) }
-                        keyMessage?.let { BandText(stringResource(it)) }
+                        if (keyMessage == R.string.band_key_invalid) BandText(stringResource(R.string.band_key_invalid))
                     }
+                    if (keyMessage == R.string.band_key_saved) BandText(stringResource(R.string.band_key_saved))
                     Button(
                         enabled = status.ready && !testing,
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),

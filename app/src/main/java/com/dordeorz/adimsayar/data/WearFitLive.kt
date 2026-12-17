@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -89,9 +90,20 @@ object WearFitLive {
                     while (link.alive) delay(CHECK_MS)
                     Log.i(XiaomiBand.TAG, "wearfit live: lost")
                     // Only a link that held for a while counts as stable; a watch that drops at once waits longer each time.
-                    if (System.currentTimeMillis() - since >= STABLE_MS) retry = RETRY_MIN_MS
+                    val stable = System.currentTimeMillis() - since >= STABLE_MS
+                    if (stable) retry = RETRY_MIN_MS
                     delay(retry)
-                    if (System.currentTimeMillis() - since < STABLE_MS) retry = (retry * 2).coerceAtMost(RETRY_MAX_MS)
+                    if (!stable) retry = (retry * 2).coerceAtMost(RETRY_MAX_MS)
+                } catch (e: SecurityException) {
+                    // Bluetooth permission taken away or Bluetooth turned off: wait and try again instead of crashing.
+                    Log.w(XiaomiBand.TAG, "wearfit live failed", e)
+                    delay(retry)
+                    retry = (retry * 2).coerceAtMost(RETRY_MAX_MS)
+                } catch (e: IllegalStateException) {
+                    if (e is CancellationException) throw e
+                    Log.w(XiaomiBand.TAG, "wearfit live failed", e)
+                    delay(retry)
+                    retry = (retry * 2).coerceAtMost(RETRY_MAX_MS)
                 } finally {
                     band = null
                     link.close()
