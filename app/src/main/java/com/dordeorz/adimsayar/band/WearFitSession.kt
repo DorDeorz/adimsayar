@@ -93,6 +93,16 @@ class WearFitSession(private val zone: ZoneId = ZoneId.systemDefault(), private 
         return (steps + heartSamples.values).sortedBy { it.epochSeconds }
     }
 
+    /**
+     * The hours (epoch seconds, end exclusive) the step reports cover, so only those are replaced: a sync cut
+     * short or with heart samples only keeps the hours it did not read. Null when no step report came.
+     */
+    fun stepRange(): LongRange? {
+        val first = stepSamples.keys.firstOrNull() ?: return null
+        val last = (hours().keys + stepSamples.lastKey()).max()
+        return first.atZone(zone).toEpochSecond() until last.plusHours(1).atZone(zone).toEpochSecond()
+    }
+
     val hasData: Boolean get() = stepSamples.isNotEmpty() || heartSamples.isNotEmpty() || (todayTotal ?: 0) > 0
 
     val summary: String get() = "${stepSamples.size} h, ${heartSamples.size} hr, today ${todayTotal ?: "-"}"

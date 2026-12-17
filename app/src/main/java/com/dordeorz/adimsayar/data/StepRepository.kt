@@ -88,9 +88,12 @@ class StepRepository private constructor(private val context: Context) {
     suspend fun saveBandHours(file: Long, hours: Map<LocalDateTime, Long>) =
         dao.upsertBandHours(hours.map { (hour, steps) -> BandHour(hour.toString(), file, steps) })
 
-    /** Drops [file]'s band hours from [fromEpoch] on, before the file writes them again. */
-    suspend fun dropBandHours(file: Long, fromEpoch: Long, zone: ZoneId = ZoneId.systemDefault()): Int =
-        dao.deleteBandHours(file, Instant.ofEpochSecond(fromEpoch).atZone(zone).toLocalDateTime().truncatedTo(ChronoUnit.HOURS).toString())
+    /** Drops [file]'s band hours from [fromEpoch] up to [untilEpoch] (exclusive), before the file writes them again. */
+    suspend fun dropBandHours(file: Long, fromEpoch: Long, untilEpoch: Long, zone: ZoneId = ZoneId.systemDefault()): Int {
+        fun hour(epoch: Long) = Instant.ofEpochSecond(epoch).atZone(zone).toLocalDateTime().truncatedTo(ChronoUnit.HOURS).toString()
+        val until = if (untilEpoch >= MAX_EPOCH) "9999" else hour(untilEpoch)
+        return dao.deleteBandHours(file, hour(fromEpoch), until)
+    }
 
     /**
      * The 0.25.0 test build stored WearFit hours under the request's start (a local midnight) and could
@@ -103,7 +106,7 @@ class StepRepository private constructor(private val context: Context) {
         for (file in dao.bandHourFiles(from.atStartOfDay().toString())) {
             val start = Instant.ofEpochSecond(file).atZone(zone)
             if (start.toLocalTime() != LocalTime.MIDNIGHT) continue
-            removed += dao.deleteBandHours(file, start.toLocalDate().plusDays(2).atStartOfDay().toString())
+            removed += dao.deleteBandHours(file, start.toLocalDate().plusDays(2).atStartOfDay().toString(), "9999")
         }
         return removed
     }
@@ -218,6 +221,7 @@ class StepRepository private constructor(private val context: Context) {
         const val COUNTER_PREFS = "counter"
         const val MINUTE_DAYS = 90L
         private const val OLD_WEARFIT_DAYS = 60L
+        private const val MAX_EPOCH = 253_402_300_799L // 9999-12-31
         private const val CSV_HEADER = "tarih,adim,su_ml,kilo_kg,uyku_dk"
         private const val KEY_COUNTER = "counter"
         private const val KEY_ELAPSED = "elapsed_ms"

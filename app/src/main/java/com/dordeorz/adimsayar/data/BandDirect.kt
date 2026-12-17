@@ -153,7 +153,7 @@ object BandDirect {
                 if (!p.getBoolean(KEY_WEARFIT_CLEANED, false)) {
                     // Earlier test builds read the watch's totals one hour off; read everything again.
                     val repository = StepRepository.get(context)
-                    val removed = repository.dropOldWearFitHours() + repository.dropBandHours(WearFitBand.FILE_ID, 0L)
+                    val removed = repository.dropOldWearFitHours() + repository.dropBandHours(WearFitBand.FILE_ID, 0L, Long.MAX_VALUE)
                     if (removed > 0) remerge(context)
                     p.edit {
                         putBoolean(KEY_WEARFIT_CLEANED, true)
@@ -238,7 +238,7 @@ object BandDirect {
             } else if (file.samplesOnly) {
                 BandHealth.saveMinutes(context, file.minutes)
             } else {
-                file.replaceFrom?.let { StepRepository.get(context).dropBandHours(file.source.epochSeconds, it) }
+                file.replaceRange?.let { StepRepository.get(context).dropBandHours(file.source.epochSeconds, it.first, it.last + 1) }
                 StepRepository.get(context).saveBandHours(file.source.epochSeconds, hourly(file))
                 if (!file.hourlyOnly) {
                     StepRepository.get(context).saveBandMinutes(file.minutes.filter { it.worn }.map { it.epochSeconds to it.steps })

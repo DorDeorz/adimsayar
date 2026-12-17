@@ -311,8 +311,8 @@ abstract class DailyStepsDao {
     @Query("SELECT DISTINCT file FROM band_hours WHERE hour >= :from")
     abstract suspend fun bandHourFiles(from: String): List<Long>
 
-    @Query("DELETE FROM band_hours WHERE file = :file AND hour >= :from")
-    abstract suspend fun deleteBandHours(file: Long, from: String): Int
+    @Query("DELETE FROM band_hours WHERE file = :file AND hour >= :from AND hour < :until")
+    abstract suspend fun deleteBandHours(file: Long, from: String, until: String): Int
 
     // MAX, not SUM: older versions stored the same hour under several file ids (one per request
     // the band answered with the same day file), and summing them counted those steps many times.

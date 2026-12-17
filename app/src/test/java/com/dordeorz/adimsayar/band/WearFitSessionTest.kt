@@ -162,4 +162,17 @@ class WearFitSessionTest {
         assertEquals(BandFamily.WearFit, BandModels.find("HK10 PRO MAX+")?.family)
         assertNull(BandModels.find("HK10 PRO MAX+ Call"))
     }
+
+    @Test
+    fun stepRangeCoversOnlyTheHoursRead() {
+        val s = session()
+        assertNull(s.stepRange())
+        s.onReport(bytes(0xab, 0, 9, 0xff, 0x51, 0x11, 26, 10, 25, 8, 30, 72))
+        assertNull(s.stepRange())
+        s.onReport(steps(24, 0, 0))
+        s.onReport(steps(24, 10, 500))
+        val range = s.stepRange()!!
+        assertEquals(LocalDateTime.of(2026, 10, 24, 0, 0).atZone(zone).toEpochSecond(), range.first)
+        assertEquals(LocalDateTime.of(2026, 10, 24, 11, 0).atZone(zone).toEpochSecond(), range.last + 1)
+    }
 }
