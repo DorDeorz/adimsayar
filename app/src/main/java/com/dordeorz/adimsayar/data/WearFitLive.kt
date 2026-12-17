@@ -12,6 +12,7 @@ import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.coroutines.coroutineContext
 import java.util.concurrent.Executors
 
 /**
@@ -24,6 +25,7 @@ object WearFitLive {
     private const val CHECK_MS = 5_000L
     private const val RETRY_MIN_MS = 30_000L
     private const val RETRY_MAX_MS = 10 * 60 * 1000L
+    private const val STABLE_MS = 5 * 60 * 1000L
 
     private val scope = CoroutineScope(
         SupervisorJob() + Executors.newSingleThreadExecutor { Thread(it, "FitWrenWearFitLive") }.asCoroutineDispatcher(),
@@ -66,7 +68,7 @@ object WearFitLive {
     private suspend fun run(context: Context) {
         var retry = RETRY_MIN_MS
         try {
-            while (scope.isActive) {
+            while (coroutineContext.isActive) {
                 val address = BandDirect.status(context).address ?: return
                 val link = WearFitBand(context, address)
                 try {
@@ -82,10 +84,14 @@ object WearFitLive {
                         retry = (retry * 2).coerceAtMost(RETRY_MAX_MS)
                         continue
                     }
-                    retry = RETRY_MIN_MS
                     band = link
+                    val since = System.currentTimeMillis()
                     while (link.alive) delay(CHECK_MS)
                     Log.i(XiaomiBand.TAG, "wearfit live: lost")
+                    // Only a link that held for a while counts as stable; a watch that drops at once waits longer each time.
+                    if (System.currentTimeMillis() - since >= STABLE_MS) retry = RETRY_MIN_MS
+                    delay(retry)
+                    if (System.currentTimeMillis() - since < STABLE_MS) retry = (retry * 2).coerceAtMost(RETRY_MAX_MS)
                 } finally {
                     band = null
                     link.close()

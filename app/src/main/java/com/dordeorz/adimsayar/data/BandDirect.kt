@@ -261,8 +261,12 @@ object BandDirect {
                     StepRepository.get(context).moveBandFile(WearFitBand.OLD_FILE_ID, WearFitBand.fileId(address))
                     p.edit { putBoolean(KEY_WEARFIT_OWN_FILE, true) }
                 }
+                var liveSummary = ""
                 val live = WearFitLive.use { band ->
-                    band.history(since.atStartOfDay(), save).also { Log.i(XiaomiBand.TAG, "wearfit live sync: $it ${band.summary}") }
+                    band.history(since.atStartOfDay(), save).also {
+                        liveSummary = band.summary
+                        Log.i(XiaomiBand.TAG, "wearfit live sync: $it $liveSummary")
+                    }
                 }
                 val band = WearFitBand(context, address)
                 // A link that dropped just now fails the read: connect once instead.
@@ -274,7 +278,7 @@ object BandDirect {
                     }
                     p.edit { putString(KEY_WEARFIT_SINCE, today.minusDays(1).toString()) }
                 }
-                summary = band.summary
+                summary = if (live == BandResult.Ok) liveSummary else band.summary
             } else if (secret == null) {
                 return record(context, source, BandResult.AuthFailed)
             } else if (model?.family == BandFamily.Huami) {
