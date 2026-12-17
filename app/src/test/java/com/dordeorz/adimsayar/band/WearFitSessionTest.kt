@@ -165,6 +165,32 @@ class WearFitSessionTest {
     }
 
     @Test
+    fun shortNotificationIsOnePiece() {
+        val pieces = WearFitSession.notification(0x03, "Ali: Selam")
+        assertEquals(1, pieces.size)
+        assertArrayEquals(bytes(0xab, 0, 15, 0xff, 0x72, 0x80, 0x03, 0x02) + "Ali: Selam".toByteArray(), pieces[0])
+    }
+
+    @Test
+    fun longNotificationIsSplitWithIndexes() {
+        val text = "Gunaydin, bugun hava cok guzel"
+        val pieces = WearFitSession.notification(0x0a, text)
+        val data = bytes(0xab, 0, text.length + 5, 0xff, 0x72, 0x80, 0x0a, 0x02) + text.toByteArray()
+        assertEquals(2, pieces.size)
+        assertEquals(20, pieces[0].size)
+        assertArrayEquals(data.copyOfRange(0, 20), pieces[0])
+        // The second piece starts with its index.
+        assertEquals(0, pieces[1][0].toInt())
+        assertArrayEquals(data.copyOfRange(20, data.size), pieces[1].copyOfRange(1, pieces[1].size))
+    }
+
+    @Test
+    fun turkishLettersBecomePlain() {
+        assertEquals("Gunaydin, cicek sogus", WearFitSession.plain("Günaydın, çiçek soğuş"))
+        assertEquals("Selam", WearFitSession.plain("Selam 👋"))
+    }
+
+    @Test
     fun batteryReportGivesLevel() {
         val s = session()
         s.onReport(bytes(0xab, 0, 5, 0xff, 0x91, 0x80, 0, 80))

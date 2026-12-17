@@ -284,6 +284,9 @@ object BandDirect {
         }
     }
 
+    /** Runs [block] while no sync holds the watch: one Bluetooth link to it at a time. */
+    suspend fun <T> withLink(block: suspend () -> T): T = running.withLock { block() }
+
     /** True when the saved band takes watch faces over the older Huami protocol (Mi Band 6). */
     fun takesHuamiFaces(context: Context): Boolean = model(context)?.huamiFaces == true
 

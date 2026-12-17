@@ -162,6 +162,70 @@ class WearFitSession(private val zone: ZoneId = ZoneId.systemDefault(), private 
 
         private fun u(b: Byte) = b.toInt() and 0xff
 
+        const val CMD_NOTIFICATION: Byte = 0x72
+        const val SOURCE_CALL: Byte = 0x01
+        const val SOURCE_CALL_END: Byte = 0x02
+        const val SOURCE_MESSAGE: Byte = 0x03
+        private const val SEGMENT = 20
+        private const val MAX_TEXT = 120
+
+        /** The watch's icon for an app's notification (Gadgetbridge MakibesHR3 sources). */
+        fun source(packageName: String): Byte = when {
+            packageName.startsWith("com.whatsapp") -> 0x0a
+            packageName.startsWith("com.facebook") -> 0x10
+            packageName == "com.twitter.android" -> 0x0f
+            packageName == "jp.naver.line.android" -> 0x0e
+            packageName == "com.tencent.mm" -> 0x09
+            packageName == "com.kakao.talk" -> 0x14
+            else -> SOURCE_MESSAGE
+        }
+
+        /**
+         * A notification as the watch takes it: `72 [source] 02 [text]`, written in pieces of 20 bytes where
+         * every piece after the first starts with its index (Gadgetbridge's writeSafe). The watch shows only
+         * ASCII here, so Turkish letters become their plain forms and other letters are left out.
+         */
+        fun notification(source: Byte, text: String): List<ByteArray> {
+            val ascii = plain(text).take(MAX_TEXT).toByteArray(Charsets.US_ASCII)
+            val data = frame(CMD_NOTIFICATION, byteArrayOf(source, 0x02) + ascii)
+            val pieces = ArrayList<ByteArray>()
+            val indexed = ArrayList<Byte>()
+            var index = 0
+            for ((i, b) in data.withIndex()) {
+                if (i != 0 && indexed.size % SEGMENT == 0) indexed += (index++).toByte()
+                indexed += b
+            }
+            var start = 0
+            while (start < indexed.size) {
+                val end = minOf(indexed.size, start + SEGMENT)
+                pieces += indexed.subList(start, end).toByteArray()
+                start = end
+            }
+            return pieces
+        }
+
+        private val PLAIN = mapOf(
+            'ı' to "i", 'İ' to "I", 'ş' to "s", 'Ş' to "S", 'ğ' to "g", 'Ğ' to "G",
+            'ü' to "u", 'Ü' to "U", 'ö' to "o", 'Ö' to "O", 'ç' to "c", 'Ç' to "C",
+            '\n' to " ", '’' to "'", '“' to "\"", '”' to "\"",
+        )
+
+        fun plain(text: String): String {
+            val out = StringBuilder()
+            for (c in text) {
+                val mapped = PLAIN[c]
+                when {
+                    mapped != null -> out.append(mapped)
+                    c.code in 0x20..0x7e -> out.append(c)
+                    else -> {
+                        val base = java.text.Normalizer.normalize(c.toString(), java.text.Normalizer.Form.NFD).firstOrNull { it.code in 0x20..0x7e }
+                        if (base != null) out.append(base)
+                    }
+                }
+            }
+            return out.toString().replace(Regex(" {2,}"), " ").trim()
+        }
+
         fun frame(command: Byte, args: ByteArray): ByteArray =
             byteArrayOf(HEADER, 0, (args.size + 3).toByte(), 0xff.toByte(), command, 0x80.toByte()) + args
     }

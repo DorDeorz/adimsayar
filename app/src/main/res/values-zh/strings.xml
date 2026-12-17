@@ -1344,6 +1344,7 @@
         <item>可以保存多块手表，在“我的手表”中一键切换，密钥会保留</item>
         <item>日视图显示哪些步数来自哪块手表</item>
         <item>可读取 HK 手表的血氧和血压；健康页面新增血压卡片</item>
+        <item>可向 HK 手表发送应用通知和来电者姓名</item>
     </string-array>
     <string-array name="release_notes_0_24_0">
         <item>手机和手环的步数现在按分钟合并：佩戴手环时计手环步数，摘下时计手机步数。日视图按小时显示哪些步数来自手环、哪些来自手机，以及手环佩戴了多久</item>
@@ -1433,4 +1434,5 @@
     <string name="health_pressure_value">%1$d/%2$d mmHg</string>
     <string name="health_pressure_average">平均</string>
     <string name="health_pressure_hint">手表数值仅为估算，不能代替血压计</string>
+    <string name="band_notify_wearfit">HK 手表会收到通知和来电者姓名。手表不会一直保持连接，因此每条通知会晚几秒到达。只显示基本拉丁字母。如果 WearFit Pro 也在发送通知，同一条通知可能会收到两次。</string>
 </resources>

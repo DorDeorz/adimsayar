@@ -817,6 +817,7 @@ private fun BandNotifyGroup() {
     }
     val access = remember(tick) { BandNotify.hasAccess(context) }
     val supported = remember(tick) { BandNotify.supported(context) }
+    val wearFit = remember(tick) { BandNotify.wearFit(context) }
     val apps = remember(tick) { BandNotify.apps(context) }
     val calls = remember(tick) { BandNotify.calls(context) }
     val music = remember(tick) { BandNotify.music(context) }
@@ -869,12 +870,18 @@ private fun BandNotifyGroup() {
     }
     SettingsGroup(stringResource(R.string.band_notify_title)) {
         Text(
-            stringResource(if (supported) R.string.band_notify_text else R.string.band_notify_huami),
+            stringResource(
+                when {
+                    supported -> R.string.band_notify_text
+                    wearFit -> R.string.band_notify_wearfit
+                    else -> R.string.band_notify_huami
+                },
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
-        if (supported) {
+        if (supported || wearFit) {
             SwitchRow(stringResource(R.string.band_notify_apps), stringResource(R.string.band_notify_apps_hint), apps) {
                 change(it) { on -> BandNotify.setApps(context, on) }
             }
@@ -888,11 +895,13 @@ private fun BandNotifyGroup() {
                 change(it) { on -> BandNotify.setCalls(context, on) }
                 if (it && !BandNotify.canRejectCalls(context) && BandNotify.CALL_PERMISSIONS.isNotEmpty()) callPermission.launch(BandNotify.CALL_PERMISSIONS)
             }
-            if (calls) {
+            if (calls && supported) {
                 ClickRow(stringResource(R.string.band_replies), stringResource(R.string.band_replies_hint)) { editReplies = true }
             }
-            SwitchRow(stringResource(R.string.band_notify_music), stringResource(R.string.band_notify_music_hint), music) {
-                change(it) { on -> BandNotify.setMusic(context, on) }
+            if (supported) {
+                SwitchRow(stringResource(R.string.band_notify_music), stringResource(R.string.band_notify_music_hint), music) {
+                    change(it) { on -> BandNotify.setMusic(context, on) }
+                }
             }
             SwitchRow(stringResource(R.string.band_notify_reminders), stringResource(R.string.band_notify_reminders_hint), reminders) {
                 change(it) { on -> BandNotify.setReminders(context, on) }
@@ -912,7 +921,7 @@ private fun BandNotifyGroup() {
             if (BandNotify.anyOn(context)) {
                 if (!access) {
                     ClickRow(stringResource(R.string.band_notify_access), stringResource(R.string.band_notify_access_hint), ::openAccess)
-                } else {
+                } else if (supported) {
                     Text(
                         stringResource(if (connected) R.string.band_notify_state_connected else R.string.band_notify_state_waiting),
                         style = MaterialTheme.typography.bodyMedium,

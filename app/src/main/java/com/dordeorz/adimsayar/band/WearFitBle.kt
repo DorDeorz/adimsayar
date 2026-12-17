@@ -76,6 +76,32 @@ class WearFitBand(
     }
 
     suspend fun sync(store: suspend (BandFile) -> Boolean): BandResult {
+        val result = connected { run(store) }
+        Log.i(XiaomiBand.TAG, "wearfit: $result $summary")
+        return result
+    }
+
+    /** Connects, writes [pieces] (one notification or call) to the watch and disconnects. */
+    suspend fun send(pieces: List<ByteArray>): BandResult {
+        val result = connected {
+            if ((withTimeoutOrNull(STEP_TIMEOUT_MS) { next<Event.Connection>() })?.connected != true) return@connected BandResult.ConnectFailed
+            delay(SETTLE_MS)
+            if (!discover()) return@connected BandResult.ConnectFailed
+            val control = find(CHAR_CONTROL) ?: return@connected BandResult.Unsupported
+            for (piece in pieces) {
+                if (!write(control, piece)) return@connected BandResult.ConnectFailed
+                val written = withTimeoutOrNull(STEP_TIMEOUT_MS) { next<Event.Written>() } ?: return@connected BandResult.Timeout
+                if (!written.ok) return@connected BandResult.ConnectFailed
+            }
+            // Let the last write leave before the link goes down.
+            delay(SETTLE_MS)
+            BandResult.Ok
+        }
+        Log.i(XiaomiBand.TAG, "wearfit send ${pieces.size} piece(s): $result")
+        return result
+    }
+
+    private suspend fun connected(block: suspend () -> BandResult): BandResult {
         val manager = context.getSystemService(BluetoothManager::class.java) ?: return BandResult.BluetoothOff
         val adapter = manager.adapter ?: return BandResult.BluetoothOff
         if (!adapter.isEnabled) return BandResult.BluetoothOff
@@ -89,8 +115,8 @@ class WearFitBand(
         } catch (e: SecurityException) {
             return BandResult.NoPermission
         } ?: return BandResult.ConnectFailed
-        val result = try {
-            withTimeoutOrNull(TOTAL_TIMEOUT_MS) { run(store) } ?: BandResult.Timeout
+        return try {
+            withTimeoutOrNull(TOTAL_TIMEOUT_MS) { block() } ?: BandResult.Timeout
         } catch (e: SecurityException) {
             BandResult.NoPermission
         } catch (e: IllegalStateException) {
@@ -100,8 +126,6 @@ class WearFitBand(
             runCatching { gatt.close() }
             events.close()
         }
-        Log.i(XiaomiBand.TAG, "wearfit: $result $summary")
-        return result
     }
 
     private suspend fun run(store: suspend (BandFile) -> Boolean): BandResult {

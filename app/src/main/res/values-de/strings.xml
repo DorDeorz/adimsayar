@@ -1344,6 +1344,7 @@
         <item>Mehrere Uhren können gespeichert werden; unter \"Meine Uhren\" wechselst du mit einem Tipp, Schlüssel bleiben erhalten</item>
         <item>Die Tagesansicht zeigt, welche Schritte von welcher Uhr kamen</item>
         <item>Blutsauerstoff und Blutdruck werden von HK-Uhren gelesen; neue Blutdruck-Karte auf der Gesundheitsseite</item>
+        <item>App-Benachrichtigungen und Anrufernamen werden an HK-Uhren gesendet</item>
     </string-array>
     <string-array name="release_notes_0_24_0">
         <item>Telefon- und Bandschritte werden jetzt Minute für Minute zusammengeführt: Solange das Band getragen wird, zählen seine Schritte, sonst die des Telefons. Die Tagesansicht zeigt Stunde für Stunde, welche Schritte vom Band und welche vom Telefon kamen und wie lange das Band getragen wurde</item>
@@ -1433,4 +1434,5 @@
     <string name="health_pressure_value">%1$d/%2$d mmHg</string>
     <string name="health_pressure_average">Durchschnitt</string>
     <string name="health_pressure_hint">Die Uhr schätzt nur und ersetzt kein Blutdruckmessgerät</string>
+    <string name="band_notify_wearfit">Bei HK-Uhren gehen Benachrichtigungen und der Name des Anrufers an die Uhr. Die Uhr bleibt nicht verbunden, daher kommt jede ein paar Sekunden später. Nur einfache lateinische Buchstaben werden angezeigt. Sendet WearFit Pro ebenfalls, kann eine Benachrichtigung doppelt kommen.</string>
 </resources>

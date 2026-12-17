@@ -1344,6 +1344,7 @@
         <item>複数のウォッチを保存でき、「マイウォッチ」からワンタップで切り替えられます。キーは保存されます</item>
         <item>日の画面で、どの歩数がどのウォッチから来たかがわかります</item>
         <item>HKウォッチから血中酸素と血圧を読み取ります。健康ページに血圧カードを追加</item>
+        <item>HKウォッチにアプリ通知と着信者名を送信</item>
     </string-array>
     <string-array name="release_notes_0_24_0">
         <item>スマホとバンドの歩数を1分ごとに統合するようになりました。バンド装着中はバンドの歩数、外している間はスマホの歩数を数えます。日の画面で、1時間ごとにどの歩数がバンドとスマホから来たか、バンドを着けていた時間が表示されます</item>
@@ -1433,4 +1434,5 @@
     <string name="health_pressure_value">%1$d/%2$d mmHg</string>
     <string name="health_pressure_average">平均</string>
     <string name="health_pressure_hint">ウォッチの値は推定で、血圧計の代わりにはなりません</string>
+    <string name="band_notify_wearfit">HKウォッチには通知と着信者名が送られます。ウォッチは常時接続されないため、通知は数秒遅れて届きます。表示できるのは基本的なラテン文字だけです。WearFit Proも通知を送ると、同じ通知が2回届くことがあります。</string>
 </resources>

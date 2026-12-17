@@ -1344,6 +1344,7 @@
         <item>Se pueden guardar varios relojes y cambiar entre ellos con un toque en \"Mis relojes\"; las claves se guardan</item>
         <item>La vista del día muestra qué pasos vinieron de qué reloj</item>
         <item>Se leen el oxígeno en sangre y la presión arterial de los relojes HK; nueva tarjeta de presión en Salud</item>
+        <item>Las notificaciones y el nombre de quien llama se envían a los relojes HK</item>
     </string-array>
     <string-array name="release_notes_0_24_0">
         <item>Los pasos del teléfono y de la pulsera ahora se combinan minuto a minuto: mientras llevas la pulsera cuentan sus pasos, y cuando te la quitas, los del teléfono. La vista del día muestra hora por hora qué pasos vinieron de la pulsera y cuáles del teléfono, y cuánto tiempo llevaste la pulsera</item>
@@ -1433,4 +1434,5 @@
     <string name="health_pressure_value">%1$d/%2$d mmHg</string>
     <string name="health_pressure_average">Media</string>
     <string name="health_pressure_hint">El reloj da una estimación, no sustituye a un tensiómetro</string>
+    <string name="band_notify_wearfit">En los relojes HK, las notificaciones y el nombre de quien llama llegan al reloj. El reloj no queda conectado, así que cada una llega unos segundos tarde. Solo se muestran letras latinas simples. Si WearFit Pro también envía notificaciones, pueden llegar dos veces.</string>
 </resources>
