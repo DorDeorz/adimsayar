@@ -1434,5 +1434,5 @@
     <string name="health_pressure_value">%1$d/%2$d мм рт. ст.</string>
     <string name="health_pressure_average">Среднее</string>
     <string name="health_pressure_hint">Часы дают оценку и не заменяют тонометр</string>
-    <string name="band_notify_wearfit">На часы HK приходят уведомления и имя звонящего. Часы не остаются подключёнными, поэтому каждое приходит на несколько секунд позже. Показываются только латинские буквы. Если WearFit Pro тоже отправляет уведомления, одно может прийти дважды.</string>
+    <string name="band_notify_wearfit">На часы HK приходят уведомления и имя звонящего. Показываются только латинские буквы. Если WearFit Pro тоже отправляет уведомления, одно может прийти дважды.</string>
 </resources>

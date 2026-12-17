@@ -1434,5 +1434,5 @@
     <string name="health_pressure_value">%1$d/%2$d mmHg</string>
     <string name="health_pressure_average">Media</string>
     <string name="health_pressure_hint">El reloj da una estimación, no sustituye a un tensiómetro</string>
-    <string name="band_notify_wearfit">En los relojes HK, las notificaciones y el nombre de quien llama llegan al reloj. El reloj no queda conectado, así que cada una llega unos segundos tarde. Solo se muestran letras latinas simples. Si WearFit Pro también envía notificaciones, pueden llegar dos veces.</string>
+    <string name="band_notify_wearfit">En los relojes HK, las notificaciones y el nombre de quien llama llegan al reloj. Solo se muestran letras latinas simples. Si WearFit Pro también envía notificaciones, pueden llegar dos veces.</string>
 </resources>

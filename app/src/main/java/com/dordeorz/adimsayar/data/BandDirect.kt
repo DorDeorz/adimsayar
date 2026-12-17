@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import com.dordeorz.adimsayar.R
@@ -254,8 +255,12 @@ object BandDirect {
                 val today = LocalDate.now()
                 val since = p.getString(KEY_WEARFIT_SINCE, null)?.takeIf { cleaned }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
                     ?: today.minusDays(HUAMI_FIRST_DAYS)
-                val band = WearFitBand(context, address, since.atStartOfDay())
-                result = band.sync(save)
+                val band = WearFitLive.use { it } ?: WearFitBand(context, address)
+                result = if (band.alive) {
+                    band.history(since.atStartOfDay(), save).also { Log.i(XiaomiBand.TAG, "wearfit live sync: $it ${band.summary}") }
+                } else {
+                    band.sync(since.atStartOfDay(), save)
+                }
                 if (result == BandResult.Ok) {
                     if (!cleaned) {
                         StepRepository.get(context).dropOldWearFitHours()

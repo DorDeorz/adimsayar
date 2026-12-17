@@ -9,7 +9,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.launch
-import java.time.LocalDateTime
 import java.util.concurrent.Executors
 
 /**
@@ -37,7 +36,7 @@ object WearFitNotify {
         val address = BandDirect.status(app).address ?: return
         scope.launch {
             val result = runCatching {
-                BandDirect.withLink { WearFitBand(app, address, LocalDateTime.now()).send(pieces) }
+                BandDirect.withLink { WearFitLive.use { it.write(pieces) } ?: WearFitBand(app, address).send(pieces) }
             }.getOrNull()
             Log.i(XiaomiBand.TAG, "wearfit notify: $result")
         }

@@ -89,6 +89,7 @@ object BandLive {
     @Synchronized
     fun refresh(context: Context) {
         val app = context.applicationContext
+        WearFitLive.refresh(app)
         val wanted = BandNotify.wanted(app)
         Log.i(XiaomiBand.TAG, "live refresh: wanted=$wanted running=${job?.isActive == true}")
         if (wanted && job?.isActive != true) {
@@ -102,6 +103,7 @@ object BandLive {
     /** Reconnects with the current device and key. */
     @Synchronized
     fun restart(context: Context) {
+        WearFitLive.restart(context)
         if (job != null) stop()
         refresh(context)
     }

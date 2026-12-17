@@ -1434,5 +1434,5 @@
     <string name="health_pressure_value">%1$d/%2$d mmHg</string>
     <string name="health_pressure_average">平均</string>
     <string name="health_pressure_hint">手表数值仅为估算，不能代替血压计</string>
-    <string name="band_notify_wearfit">HK 手表会收到通知和来电者姓名。手表不会一直保持连接，因此每条通知会晚几秒到达。只显示基本拉丁字母。如果 WearFit Pro 也在发送通知，同一条通知可能会收到两次。</string>
+    <string name="band_notify_wearfit">HK 手表会收到通知和来电者姓名。只显示基本拉丁字母。如果 WearFit Pro 也在发送通知，同一条通知可能会收到两次。</string>
 </resources>

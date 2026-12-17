@@ -20,15 +20,14 @@ import java.time.LocalDateTime
 import java.util.UUID
 
 /**
- * Syncs a WearFit Pro watch (HK series) over its Nordic UART style service. No key and no pairing:
- * it subscribes to reports, asks once for the fitness history since [since] and listens until the
- * watch goes quiet.
+ * A WearFit Pro watch (HK series) over its Nordic UART style service. No key and no pairing: it
+ * subscribes to reports, asks for the fitness history and writes notifications. Used once per sync
+ * ([sync], [send]) or kept open by [com.dordeorz.adimsayar.data.WearFitLive].
  */
 @SuppressLint("MissingPermission")
 class WearFitBand(
     private val context: Context,
     private val address: String,
-    private val since: LocalDateTime,
 ) {
 
     private sealed interface Event {
@@ -41,12 +40,20 @@ class WearFitBand(
     var summary: String = ""
         private set
 
+    /** True from a finished [setUp] until the watch drops the link. */
+    @Volatile
+    var alive = false
+        private set
+
     private val events = Channel<Event>(Channel.UNLIMITED)
-    private lateinit var gatt: BluetoothGatt
+    private var gatt: BluetoothGatt? = null
+    private var control: BluetoothGattCharacteristic? = null
 
     private val callback = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) {
-            events.trySend(Event.Connection(status == BluetoothGatt.GATT_SUCCESS && newState == BluetoothProfile.STATE_CONNECTED))
+            val up = status == BluetoothGatt.GATT_SUCCESS && newState == BluetoothProfile.STATE_CONNECTED
+            if (!up) alive = false
+            events.trySend(Event.Connection(up))
         }
 
         override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
@@ -75,33 +82,48 @@ class WearFitBand(
         }
     }
 
-    suspend fun sync(store: suspend (BandFile) -> Boolean): BandResult {
-        val result = connected { run(store) }
+    /** Connects once, reads the history since [since] and disconnects. */
+    suspend fun sync(since: LocalDateTime, store: suspend (BandFile) -> Boolean): BandResult {
+        val result = once { history(since, store) }
         Log.i(XiaomiBand.TAG, "wearfit: $result $summary")
         return result
     }
 
-    /** Connects, writes [pieces] (one notification or call) to the watch and disconnects. */
+    /** Connects once, writes [pieces] (one notification or call) and disconnects. */
     suspend fun send(pieces: List<ByteArray>): BandResult {
-        val result = connected {
-            if ((withTimeoutOrNull(STEP_TIMEOUT_MS) { next<Event.Connection>() })?.connected != true) return@connected BandResult.ConnectFailed
-            delay(SETTLE_MS)
-            if (!discover()) return@connected BandResult.ConnectFailed
-            val control = find(CHAR_CONTROL) ?: return@connected BandResult.Unsupported
-            for (piece in pieces) {
-                if (!write(control, piece)) return@connected BandResult.ConnectFailed
-                val written = withTimeoutOrNull(STEP_TIMEOUT_MS) { next<Event.Written>() } ?: return@connected BandResult.Timeout
-                if (!written.ok) return@connected BandResult.ConnectFailed
-            }
+        val result = once {
+            val written = write(pieces)
             // Let the last write leave before the link goes down.
             delay(SETTLE_MS)
-            BandResult.Ok
+            written
         }
         Log.i(XiaomiBand.TAG, "wearfit send ${pieces.size} piece(s): $result")
         return result
     }
 
-    private suspend fun connected(block: suspend () -> BandResult): BandResult {
+    private suspend fun once(block: suspend () -> BandResult): BandResult {
+        val started = connect(autoConnect = false)
+        if (started != BandResult.Ok) return started
+        return try {
+            withTimeoutOrNull(TOTAL_TIMEOUT_MS) {
+                if ((withTimeoutOrNull(STEP_TIMEOUT_MS) { next<Event.Connection>() })?.connected != true) return@withTimeoutOrNull BandResult.ConnectFailed
+                val ready = setUp()
+                if (ready != BandResult.Ok) ready else block()
+            } ?: BandResult.Timeout
+        } catch (e: SecurityException) {
+            BandResult.NoPermission
+        } catch (e: IllegalStateException) {
+            BandResult.ConnectFailed
+        } finally {
+            close()
+        }
+    }
+
+    /**
+     * Starts the link. With [autoConnect] Android waits for the watch as long as it takes and
+     * reconnects cheaply; [waitConnected] then waits for it.
+     */
+    fun connect(autoConnect: Boolean): BandResult {
         val manager = context.getSystemService(BluetoothManager::class.java) ?: return BandResult.BluetoothOff
         val adapter = manager.adapter ?: return BandResult.BluetoothOff
         if (!adapter.isEnabled) return BandResult.BluetoothOff
@@ -111,40 +133,53 @@ class WearFitBand(
             return BandResult.ConnectFailed
         }
         gatt = try {
-            device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE)
+            device.connectGatt(context, autoConnect, callback, BluetoothDevice.TRANSPORT_LE)
         } catch (e: SecurityException) {
             return BandResult.NoPermission
         } ?: return BandResult.ConnectFailed
-        return try {
-            withTimeoutOrNull(TOTAL_TIMEOUT_MS) { block() } ?: BandResult.Timeout
-        } catch (e: SecurityException) {
-            BandResult.NoPermission
-        } catch (e: IllegalStateException) {
-            BandResult.ConnectFailed
-        } finally {
-            runCatching { gatt.disconnect() }
-            runCatching { gatt.close() }
-            events.close()
-        }
+        return BandResult.Ok
     }
 
-    private suspend fun run(store: suspend (BandFile) -> Boolean): BandResult {
-        if ((withTimeoutOrNull(STEP_TIMEOUT_MS) { next<Event.Connection>() })?.connected != true) return BandResult.ConnectFailed
+    /** Waits until the watch is connected; false when the link failed. */
+    suspend fun waitConnected(): Boolean = try {
+        next<Event.Connection>().connected
+    } catch (e: IllegalStateException) {
+        false
+    }
+
+    /** Finds the service and subscribes to reports, once connected. */
+    suspend fun setUp(): BandResult {
         delay(SETTLE_MS)
         if (!discover()) return BandResult.ConnectFailed
+        val gatt = gatt ?: return BandResult.ConnectFailed
         Log.i(XiaomiBand.TAG, "wearfit services: " + gatt.services.orEmpty().joinToString { it.uuid.toString() })
         val control = find(CHAR_CONTROL) ?: return BandResult.Unsupported
         val report = find(CHAR_REPORT) ?: return BandResult.Unsupported
-
         gatt.setCharacteristicNotification(report, true)
         report.getDescriptor(CCCD)?.let { descriptor ->
             if (!writeDescriptor(descriptor)) return BandResult.ConnectFailed
             val written = withTimeoutOrNull(STEP_TIMEOUT_MS) { next<Event.Written>() } ?: return BandResult.Timeout
             if (!written.ok) return BandResult.ConnectFailed
         }
+        this.control = control
+        alive = true
+        return BandResult.Ok
+    }
 
+    fun close() {
+        alive = false
+        runCatching { gatt?.disconnect() }
+        runCatching { gatt?.close() }
+        gatt = null
+        events.close()
+    }
+
+    /** Asks for the history since [since] and stores what comes back, on a set-up link. */
+    suspend fun history(since: LocalDateTime, store: suspend (BandFile) -> Boolean): BandResult = guarded {
+        drain()
+        val control = control ?: return@guarded BandResult.ConnectFailed
         val session = WearFitSession()
-        if (!write(control, session.request(since))) return BandResult.ConnectFailed
+        if (!write(control, session.request(since))) return@guarded BandResult.ConnectFailed
 
         var heard = false
         while (true) {
@@ -156,7 +191,7 @@ class WearFitBand(
                     if (session.hasData || session.todayTotal != null) heard = true
                 }
                 is Event.Connection -> if (!event.connected) {
-                    if (!heard) return BandResult.ConnectFailed
+                    if (!heard) return@guarded BandResult.ConnectFailed
                     break
                 }
                 else -> Unit
@@ -164,21 +199,46 @@ class WearFitBand(
         }
         summary = session.summary
         session.battery?.let { BandBattery.save(context, it, session.charging) }
-        if (!heard) return BandResult.Timeout
+        if (!heard) return@guarded BandResult.Timeout
         val minutes = session.minutes()
         // Zero-step reports still replace the hours they cover, so old values there go away.
         if (minutes.isNotEmpty() || session.stepRange() != null) {
             store(BandFile(XiaomiFileId(FILE_ID, 0, 0, 0), minutes, hourlyOnly = true, replaceRange = session.stepRange()))
         }
-        return BandResult.Ok
+        BandResult.Ok
+    }
+
+    /** Writes [pieces] in order on a set-up link, each after the one before was taken. */
+    suspend fun write(pieces: List<ByteArray>): BandResult = guarded {
+        drain()
+        val control = control ?: return@guarded BandResult.ConnectFailed
+        for (piece in pieces) {
+            if (!write(control, piece)) return@guarded BandResult.ConnectFailed
+            val written = withTimeoutOrNull(STEP_TIMEOUT_MS) { next<Event.Written>() } ?: return@guarded BandResult.Timeout
+            if (!written.ok) return@guarded BandResult.ConnectFailed
+        }
+        BandResult.Ok
+    }
+
+    private suspend fun guarded(block: suspend () -> BandResult): BandResult = try {
+        if (gatt == null) BandResult.ConnectFailed else block()
+    } catch (e: SecurityException) {
+        BandResult.NoPermission
+    } catch (e: IllegalStateException) {
+        BandResult.ConnectFailed
+    }
+
+    /** Drops reports the watch sent while nobody listened, keeping a lost link known through [alive]. */
+    private fun drain() {
+        while (events.tryReceive().isSuccess) Unit
     }
 
     private fun find(uuid: UUID): BluetoothGattCharacteristic? =
-        gatt.services.orEmpty().firstNotNullOfOrNull { it.getCharacteristic(uuid) }
+        gatt?.services.orEmpty().firstNotNullOfOrNull { it.getCharacteristic(uuid) }
 
     private suspend fun discover(): Boolean {
         repeat(DISCOVER_TRIES) {
-            if (gatt.discoverServices()) {
+            if (gatt?.discoverServices() == true) {
                 val event = withTimeoutOrNull(DISCOVER_TIMEOUT_MS) { next<Event.Services>() }
                 if (event?.ok == true) return true
             }
@@ -190,22 +250,22 @@ class WearFitBand(
 
     private fun write(characteristic: BluetoothGattCharacteristic, value: ByteArray): Boolean =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            gatt.writeCharacteristic(characteristic, value, characteristic.writeType) == BluetoothStatusCodes.SUCCESS
+            gatt?.writeCharacteristic(characteristic, value, characteristic.writeType) == BluetoothStatusCodes.SUCCESS
         } else {
             @Suppress("DEPRECATION")
             characteristic.value = value
             @Suppress("DEPRECATION")
-            gatt.writeCharacteristic(characteristic)
+            gatt?.writeCharacteristic(characteristic) == true
         }
 
     private fun writeDescriptor(descriptor: BluetoothGattDescriptor): Boolean =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            gatt.writeDescriptor(descriptor, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE) == BluetoothStatusCodes.SUCCESS
+            gatt?.writeDescriptor(descriptor, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE) == BluetoothStatusCodes.SUCCESS
         } else {
             @Suppress("DEPRECATION")
             descriptor.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
             @Suppress("DEPRECATION")
-            gatt.writeDescriptor(descriptor)
+            gatt?.writeDescriptor(descriptor) == true
         }
 
     private suspend inline fun <reified T : Event> next(): T {

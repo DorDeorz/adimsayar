@@ -1434,5 +1434,5 @@
     <string name="health_pressure_value">%1$d/%2$d mmHg</string>
     <string name="health_pressure_average">平均</string>
     <string name="health_pressure_hint">ウォッチの値は推定で、血圧計の代わりにはなりません</string>
-    <string name="band_notify_wearfit">HKウォッチには通知と着信者名が送られます。ウォッチは常時接続されないため、通知は数秒遅れて届きます。表示できるのは基本的なラテン文字だけです。WearFit Proも通知を送ると、同じ通知が2回届くことがあります。</string>
+    <string name="band_notify_wearfit">HKウォッチには通知と着信者名が送られます。表示できるのは基本的なラテン文字だけです。WearFit Proも通知を送ると、同じ通知が2回届くことがあります。</string>
 </resources>

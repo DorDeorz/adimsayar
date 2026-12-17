@@ -1434,5 +1434,5 @@
     <string name="health_pressure_value">%1$d/%2$d mmHg</string>
     <string name="health_pressure_average">Moyenne</string>
     <string name="health_pressure_hint">La montre donne une estimation, elle ne remplace pas un tensiomètre</string>
-    <string name="band_notify_wearfit">Sur les montres HK, les notifications et le nom de l\'appelant vont à la montre. La montre ne reste pas connectée, chaque notification arrive donc quelques secondes plus tard. Seules les lettres latines simples s\'affichent. Si WearFit Pro envoie aussi des notifications, elles peuvent arriver deux fois.</string>
+    <string name="band_notify_wearfit">Sur les montres HK, les notifications et le nom de l\'appelant vont à la montre. Seules les lettres latines simples s\'affichent. Si WearFit Pro envoie aussi des notifications, elles peuvent arriver deux fois.</string>
 </resources>

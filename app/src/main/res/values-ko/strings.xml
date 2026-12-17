@@ -1434,5 +1434,5 @@
     <string name="health_pressure_value">%1$d/%2$d mmHg</string>
     <string name="health_pressure_average">평균</string>
     <string name="health_pressure_hint">워치 값은 추정치이며 혈압계를 대신하지 않습니다</string>
-    <string name="band_notify_wearfit">HK 워치에는 알림과 발신자 이름이 전달됩니다. 워치가 계속 연결되어 있지 않아 알림이 몇 초 늦게 도착합니다. 기본 라틴 문자만 표시됩니다. WearFit Pro도 알림을 보내면 같은 알림이 두 번 올 수 있습니다.</string>
+    <string name="band_notify_wearfit">HK 워치에는 알림과 발신자 이름이 전달됩니다. 기본 라틴 문자만 표시됩니다. WearFit Pro도 알림을 보내면 같은 알림이 두 번 올 수 있습니다.</string>
 </resources>

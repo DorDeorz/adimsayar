@@ -1434,5 +1434,5 @@
     <string name="health_pressure_value">%1$d/%2$d mmHg</string>
     <string name="health_pressure_average">Durchschnitt</string>
     <string name="health_pressure_hint">Die Uhr schätzt nur und ersetzt kein Blutdruckmessgerät</string>
-    <string name="band_notify_wearfit">Bei HK-Uhren gehen Benachrichtigungen und der Name des Anrufers an die Uhr. Die Uhr bleibt nicht verbunden, daher kommt jede ein paar Sekunden später. Nur einfache lateinische Buchstaben werden angezeigt. Sendet WearFit Pro ebenfalls, kann eine Benachrichtigung doppelt kommen.</string>
+    <string name="band_notify_wearfit">Bei HK-Uhren gehen Benachrichtigungen und der Name des Anrufers an die Uhr. Nur einfache lateinische Buchstaben werden angezeigt. Sendet WearFit Pro ebenfalls, kann eine Benachrichtigung doppelt kommen.</string>
 </resources>
