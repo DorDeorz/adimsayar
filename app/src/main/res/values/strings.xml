@@ -1344,7 +1344,6 @@
         <item>Saat bağlama ekranı sadeleşti: önce saati seç, anahtar yalnızca gereken saatlerde istenir, \"Bağlan ve dene\" başarılı olunca saat kendiliğinden açılır</item>
         <item>Birden çok saat kaydedilebilir; \"Saatlerim\" listesinden tek dokunuşla saatler arasında geçilir, anahtarlar saklanır</item>
         <item>Gün ekranı hangi adımların hangi saatten geldiğini gösterir</item>
-        <item>HK saatlerin pil seviyesi okunur</item>
         <item>HK saatlerden kandaki oksijen ve tansiyon okunur; Sağlık sayfasında yeni Tansiyon kartı var</item>
     </string-array>
     <string-array name="release_notes_0_24_0">

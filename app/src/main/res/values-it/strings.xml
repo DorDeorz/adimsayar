@@ -1343,7 +1343,6 @@
         <item>La schermata per collegare l\'orologio è più semplice: scegli prima l\'orologio, la chiave è chiesta solo se serve e un \"Collega e prova\" riuscito lo attiva</item>
         <item>Si possono salvare più orologi e passare dall\'uno all\'altro con un tocco in \"I miei orologi\"; le chiavi restano salvate</item>
         <item>La vista del giorno mostra quali passi vengono da quale orologio</item>
-        <item>Viene letto il livello della batteria degli orologi HK</item>
         <item>Ossigeno nel sangue e pressione vengono letti dagli orologi HK; nuova scheda Pressione in Salute</item>
     </string-array>
     <string-array name="release_notes_0_24_0">

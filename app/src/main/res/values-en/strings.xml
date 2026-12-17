@@ -1343,7 +1343,6 @@
         <item>The watch setup screen is simpler: pick the watch first, a key is asked only when the watch needs one, and a successful \"Connect and test\" turns the watch on</item>
         <item>Several watches can be saved; switch between them with one tap in \"My watches\", their keys are kept</item>
         <item>The day view shows which steps came from which watch</item>
-        <item>Battery level is read from HK watches</item>
         <item>Blood oxygen and blood pressure are read from HK watches; the Health page has a new Blood pressure card</item>
     </string-array>
     <string-array name="release_notes_0_24_0">

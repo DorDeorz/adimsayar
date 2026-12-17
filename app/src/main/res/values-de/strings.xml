@@ -1343,7 +1343,6 @@
         <item>Die Uhr-Einrichtung ist einfacher: erst die Uhr wählen, ein Schlüssel wird nur bei Bedarf verlangt, ein erfolgreiches \"Verbinden und testen\" schaltet die Uhr ein</item>
         <item>Mehrere Uhren können gespeichert werden; unter \"Meine Uhren\" wechselst du mit einem Tipp, Schlüssel bleiben erhalten</item>
         <item>Die Tagesansicht zeigt, welche Schritte von welcher Uhr kamen</item>
-        <item>Der Akkustand von HK-Uhren wird gelesen</item>
         <item>Blutsauerstoff und Blutdruck werden von HK-Uhren gelesen; neue Blutdruck-Karte auf der Gesundheitsseite</item>
     </string-array>
     <string-array name="release_notes_0_24_0">

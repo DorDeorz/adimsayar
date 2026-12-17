@@ -1343,7 +1343,6 @@
         <item>A tela de conexão do relógio ficou mais simples: escolha o relógio primeiro, a chave só é pedida quando necessária e um \"Ligar e testar\" bem-sucedido ativa o relógio</item>
         <item>Vários relógios podem ser salvos; troque entre eles com um toque em \"Meus relógios\", as chaves ficam guardadas</item>
         <item>A tela do dia mostra quais passos vieram de qual relógio</item>
-        <item>O nível da bateria dos relógios HK é lido</item>
         <item>Oxigênio no sangue e pressão arterial são lidos dos relógios HK; novo cartão de pressão em Saúde</item>
     </string-array>
     <string-array name="release_notes_0_24_0">

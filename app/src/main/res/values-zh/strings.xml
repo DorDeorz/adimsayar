@@ -1343,7 +1343,6 @@
         <item>手表连接页面更简单：先选择手表，只有需要时才要求密钥，“连接并测试”成功后自动启用手表</item>
         <item>可以保存多块手表，在“我的手表”中一键切换，密钥会保留</item>
         <item>日视图显示哪些步数来自哪块手表</item>
-        <item>可读取 HK 手表的电量</item>
         <item>可读取 HK 手表的血氧和血压；健康页面新增血压卡片</item>
     </string-array>
     <string-array name="release_notes_0_24_0">

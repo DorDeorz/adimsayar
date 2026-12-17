@@ -1343,7 +1343,6 @@
         <item>L\'écran de connexion de la montre est plus simple : choisissez d\'abord la montre, la clé n\'est demandée que si nécessaire, et un \"Connecter et tester\" réussi active la montre</item>
         <item>Plusieurs montres peuvent être enregistrées ; passez de l\'une à l\'autre d\'un geste dans \"Mes montres\", les clés sont conservées</item>
         <item>La vue du jour indique quels pas viennent de quelle montre</item>
-        <item>Le niveau de batterie des montres HK est lu</item>
         <item>L\'oxygène sanguin et la tension sont lus depuis les montres HK ; nouvelle carte Tension dans Santé</item>
     </string-array>
     <string-array name="release_notes_0_24_0">

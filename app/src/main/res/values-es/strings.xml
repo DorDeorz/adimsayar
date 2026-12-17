@@ -1343,7 +1343,6 @@
         <item>La pantalla para conectar el reloj es más sencilla: primero eliges el reloj, la clave solo se pide si hace falta y un \"Conectar y probar\" correcto lo activa</item>
         <item>Se pueden guardar varios relojes y cambiar entre ellos con un toque en \"Mis relojes\"; las claves se guardan</item>
         <item>La vista del día muestra qué pasos vinieron de qué reloj</item>
-        <item>Se lee el nivel de batería de los relojes HK</item>
         <item>Se leen el oxígeno en sangre y la presión arterial de los relojes HK; nueva tarjeta de presión en Salud</item>
     </string-array>
     <string-array name="release_notes_0_24_0">
