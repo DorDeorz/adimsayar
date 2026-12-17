@@ -1338,6 +1338,14 @@
     <string name="onboarding_permission_button">Erlauben</string>
     <string name="onboarding_next">Weiter</string>
     <string name="onboarding_start">Los geht\'s</string>
+    <string-array name="release_notes_0_25_0">
+        <item>Experimentell: Uhren der HK-Serie mit WearFit Pro (zum Beispiel HK10 Pro+) lassen sich direkt verbinden. Kein Schlüssel nötig; stündliche Schritte und Herzfrequenzverlauf werden von der Uhr gelesen.</item>
+        <item>Die Uhr-Einrichtung ist einfacher: erst die Uhr wählen, ein Schlüssel wird nur bei Bedarf verlangt, ein erfolgreiches \"Verbinden und testen\" schaltet die Uhr ein</item>
+        <item>Mehrere Uhren können gespeichert werden; unter \"Meine Uhren\" wechselst du mit einem Tipp, Schlüssel bleiben erhalten</item>
+        <item>Die Tagesansicht zeigt, welche Schritte von welcher Uhr kamen</item>
+        <item>Blutsauerstoff und Blutdruck werden von HK-Uhren gelesen; neue Blutdruck-Karte auf der Gesundheitsseite</item>
+        <item>App-Benachrichtigungen und Anrufernamen werden an HK-Uhren gesendet</item>
+    </string-array>
     <string-array name="release_notes_0_24_0">
         <item>Telefon- und Bandschritte werden jetzt Minute für Minute zusammengeführt: Solange das Band getragen wird, zählen seine Schritte, sonst die des Telefons. Die Tagesansicht zeigt Stunde für Stunde, welche Schritte vom Band und welche vom Telefon kamen und wie lange das Band getragen wurde</item>
     </string-array>
@@ -1404,4 +1412,27 @@
         <item>App-Sperre (PIN, Fingerabdruck oder Gesicht) und einfache Ansicht (Einstellungen → Darstellung und Sprache)</item>
         <item>Willkommensseiten bei Neuinstallation: Ziel, Größe und Gewicht, Berechtigung</item>
     </string-array>
+    <string name="band_saved_title">Meine Uhren</string>
+    <string name="band_saved_empty">Noch keine Uhr hinzugefügt. Füge unten eine neue hinzu.</string>
+    <string name="band_saved_in_use">In Verwendung</string>
+    <string name="band_saved_use">Diese verwenden</string>
+    <string name="band_saved_forget">Aus der Liste entfernen</string>
+    <string name="band_add_new">Neue Uhr hinzufügen</string>
+    <string name="band_add_help">1. Lege die Uhr neben das Handy und schalte ihren Bildschirm ein.\n2. Schalte die Berechtigung \"Geräte in der Nähe\" der Uhr-App (Mi Fitness, Zepp Life, WearFit Pro) aus, sonst bleibt die Uhr mit ihr verbunden.\n3. Tippe auf die Suche und wähle deine Uhr in der Liste.</string>
+    <string name="band_current_title">Aktuelle Uhr: %1$s</string>
+    <string name="band_needs_key">Diese Uhr braucht einen Schlüssel. Nutze einen der Wege unten und tippe dann auf \"Verbinden und testen\".</string>
+    <string name="band_no_key_needed">Diese Uhr braucht keinen Schlüssel. Tippe einfach auf \"Verbinden und testen\".</string>
+    <string name="band_key_ok">Schlüssel gespeichert. Tippe auf \"Verbinden und testen\".</string>
+    <string name="band_key_change">Schlüssel ändern</string>
+    <string name="band_connected_on">Verbunden. Die Schritte kommen jetzt von dieser Uhr.</string>
+    <string name="band_manual_toggle">Erweitert: Adresse von Hand eingeben</string>
+    <string name="band_scan_needs_key">Braucht Schlüssel</string>
+    <string name="band_scan_no_key">Kein Schlüssel nötig</string>
+    <string name="source_device_steps">%1$s: %2$s</string>
+    <string name="source_device_unknown">Frühere Uhr</string>
+    <string name="health_pressure_title">Blutdruck</string>
+    <string name="health_pressure_value">%1$d/%2$d mmHg</string>
+    <string name="health_pressure_average">Durchschnitt</string>
+    <string name="health_pressure_hint">Die Uhr schätzt nur und ersetzt kein Blutdruckmessgerät</string>
+    <string name="band_notify_wearfit">Bei HK-Uhren gehen Benachrichtigungen und der Name des Anrufers an die Uhr. Nur einfache lateinische Buchstaben werden angezeigt. Sendet WearFit Pro ebenfalls, kann eine Benachrichtigung doppelt kommen.</string>
 </resources>

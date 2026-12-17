@@ -24,7 +24,11 @@ object DayHours {
                     phone[hour.hour] += s.phone
                 }
                 val hours = LongArray(HOURS) { band[it] + phone[it] }
-                return DayDetail(hours, 0L, 0L, band, phone, StepSources.wornMinutes(context, date))
+                val devices = StepRepository.get(context).loadBandHourDevices(date)
+                val byDevice = HashMap<String, Long>()
+                for ((hour, s) in split) if (s.band > 0L) byDevice[devices[hour] ?: ""] = (byDevice[devices[hour] ?: ""] ?: 0L) + s.band
+                val bandDevices = byDevice.entries.sortedByDescending { it.value }.map { it.key to it.value }
+                return DayDetail(hours, 0L, 0L, band, phone, StepSources.wornMinutes(context, date), bandDevices)
             }
         }
         val xiaomi = XiaomiSteps.isEnabled(context)

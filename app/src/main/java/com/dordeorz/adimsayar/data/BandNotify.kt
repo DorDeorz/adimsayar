@@ -84,6 +84,14 @@ object BandNotify {
     /** Only the Xiaomi family supports notifications for now. */
     fun supported(context: Context): Boolean = (BandDirect.model(context)?.family ?: BandFamily.Xiaomi) == BandFamily.Xiaomi
 
+    /** WearFit watches (HK series) take app notifications and calls, sent one connection at a time. */
+    fun wearFit(context: Context): Boolean = BandDirect.model(context)?.family == BandFamily.WearFit
+
+    /** True when notifications go to a WearFit watch right now. */
+    fun wearFitWanted(context: Context): Boolean =
+        BandDirect.isEnabled(context) && wearFit(context) && (apps(context) || calls(context) || reminders(context)) &&
+            BandDirect.status(context).ready && BandDirect.granted(context, BandDirect.CONNECT_PERMISSIONS)
+
     /** True when the connection should stay open. */
     fun wanted(context: Context): Boolean =
         BandDirect.isEnabled(context) && anyOn(context) && hasAccess(context) && supported(context) &&

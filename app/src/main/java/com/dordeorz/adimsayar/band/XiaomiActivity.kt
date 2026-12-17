@@ -66,7 +66,15 @@ class XiaomiFileAssembler {
     private fun u16(b: ByteArray, i: Int) = (b[i].toInt() and 0xff) or ((b[i + 1].toInt() and 0xff) shl 8)
 }
 
-class BandMinute(val epochSeconds: Long, val steps: Int, val heartRate: Int, val spo2: Int = 0, val stress: Int = 0) {
+class BandMinute(
+    val epochSeconds: Long,
+    val steps: Int,
+    val heartRate: Int,
+    val spo2: Int = 0,
+    val stress: Int = 0,
+    val systolic: Int = 0,
+    val diastolic: Int = 0,
+) {
     val worn: Boolean get() = steps > 0 || heartRate in 30..220
 }
 

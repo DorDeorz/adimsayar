@@ -17,6 +17,16 @@ class BandFile(
     val sleep: BandSleepRecord? = null,
     val samplesOnly: Boolean = false,
     val source: XiaomiFileId = id,
+    /**
+     * The step entries are whole hours (one entry at the start of each hour), not worn minutes. They go to the
+     * hourly table only, so the hour stays the band's alone and the phone is not added on top of it.
+     */
+    val hourlyOnly: Boolean = false,
+    /**
+     * When set (epoch seconds, end exclusive), this file's stored hours in that range are dropped first:
+     * the file replaces them. Hours outside it stay.
+     */
+    val replaceRange: LongRange? = null,
 )
 
 class XiaomiPhoneInfo(val apiLevel: Int, val model: String, val region: String, val use12Hour: Boolean)

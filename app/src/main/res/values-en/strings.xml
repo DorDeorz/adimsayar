@@ -1338,6 +1338,14 @@
     <string name="onboarding_permission_button">Allow</string>
     <string name="onboarding_next">Next</string>
     <string name="onboarding_start">Start</string>
+    <string-array name="release_notes_0_25_0">
+        <item>Experimental: HK series WearFit Pro watches (for example HK10 Pro+) can connect directly. No key is needed; hourly steps and heart rate history are read from the watch.</item>
+        <item>The watch setup screen is simpler: pick the watch first, a key is asked only when the watch needs one, and a successful \"Connect and test\" turns the watch on</item>
+        <item>Several watches can be saved; switch between them with one tap in \"My watches\", their keys are kept</item>
+        <item>The day view shows which steps came from which watch</item>
+        <item>Blood oxygen and blood pressure are read from HK watches; the Health page has a new Blood pressure card</item>
+        <item>App notifications and incoming caller names are sent to HK watches</item>
+    </string-array>
     <string-array name="release_notes_0_24_0">
         <item>Phone and band steps now merge minute by minute: while the band is worn its steps count, when it is off the phone’s do. The day view shows hour by hour which steps came from the band and which from the phone, and how long the band was worn</item>
     </string-array>
@@ -1404,4 +1412,27 @@
         <item>App lock (PIN, fingerprint or face) and simple view (Settings → Appearance and language)</item>
         <item>Welcome pages on a new install: goal, height and weight, permission</item>
     </string-array>
+    <string name="band_saved_title">My watches</string>
+    <string name="band_saved_empty">No watch added yet. Add a new one below.</string>
+    <string name="band_saved_in_use">In use</string>
+    <string name="band_saved_use">Use this</string>
+    <string name="band_saved_forget">Remove from list</string>
+    <string name="band_add_new">Add a new watch</string>
+    <string name="band_add_help">1. Put the watch next to the phone and turn its screen on.\n2. Turn off the \"Nearby devices\" permission of the watch\'s own app (Mi Fitness, Zepp Life, WearFit Pro), or the watch stays connected to it.\n3. Tap \"Search for band\" and tap your watch in the list.</string>
+    <string name="band_current_title">Current watch: %1$s</string>
+    <string name="band_needs_key">This watch needs a key. Use one of the ways below, then tap \"Connect and test\".</string>
+    <string name="band_no_key_needed">This watch needs no key. Just tap \"Connect and test\".</string>
+    <string name="band_key_ok">Key saved. Tap \"Connect and test\".</string>
+    <string name="band_key_change">Change key</string>
+    <string name="band_connected_on">Connected. Steps are now read from this watch.</string>
+    <string name="band_manual_toggle">Advanced: enter the address by hand</string>
+    <string name="band_scan_needs_key">Needs a key</string>
+    <string name="band_scan_no_key">No key needed</string>
+    <string name="source_device_steps">%1$s: %2$s</string>
+    <string name="source_device_unknown">Earlier watch</string>
+    <string name="health_pressure_title">Blood pressure</string>
+    <string name="health_pressure_value">%1$d/%2$d mmHg</string>
+    <string name="health_pressure_average">Average</string>
+    <string name="health_pressure_hint">The watch gives an estimate, not a replacement for a blood pressure monitor</string>
+    <string name="band_notify_wearfit">On HK watches, notifications and the caller\'s name go to the watch. Only plain Latin letters are shown. If WearFit Pro also sends notifications, the same one can arrive twice.</string>
 </resources>

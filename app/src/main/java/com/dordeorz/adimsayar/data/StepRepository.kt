@@ -15,8 +15,10 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 
 data class DaySteps(val date: LocalDate, val steps: Long)
 
@@ -83,8 +85,49 @@ class StepRepository private constructor(private val context: Context) {
 
     suspend fun clearBandDays() = mutex.withLock { dao.clearBand() }
 
-    suspend fun saveBandHours(file: Long, hours: Map<LocalDateTime, Long>) =
-        dao.upsertBandHours(hours.map { (hour, steps) -> BandHour(hour.toString(), file, steps) })
+    suspend fun saveBandHours(file: Long, hours: Map<LocalDateTime, Long>, device: String = "") =
+        dao.upsertBandHours(hours.map { (hour, steps) -> BandHour(hour.toString(), file, steps, device) })
+
+    /** Replaces [file]'s band hours in [range] (epoch seconds, end exclusive) with [hours], all or nothing. */
+    suspend fun replaceBandHours(
+        file: Long,
+        range: LongRange,
+        hours: Map<LocalDateTime, Long>,
+        device: String = "",
+        zone: ZoneId = ZoneId.systemDefault(),
+    ) = dao.replaceBandHours(
+        file, hourText(range.first, zone), hourText(range.last + 1, zone),
+        hours.map { (hour, steps) -> BandHour(hour.toString(), file, steps, device) },
+    )
+
+    /** Gives [from]'s band hours to file [to]; a row [to] already has for the same hour wins. */
+    suspend fun moveBandFile(from: Long, to: Long) = dao.moveBandFile(from, to)
+
+    /** For each band hour of [date], the watch whose row holds the hour's count ("" when unknown). */
+    suspend fun loadBandHourDevices(date: LocalDate): Map<LocalDateTime, String> =
+        dao.loadBandHourDevices(date.atStartOfDay().toString(), date.plusDays(1).atStartOfDay().toString())
+            .associate { LocalDateTime.parse(it.hour) to it.device }
+
+    private fun hourText(epoch: Long, zone: ZoneId): String =
+        if (epoch >= MAX_EPOCH) "9999" else Instant.ofEpochSecond(epoch).atZone(zone).toLocalDateTime().truncatedTo(ChronoUnit.HOURS).toString()
+
+    /**
+     * The 0.25.0 test build stored WearFit hours under the request's start (a local midnight) and could
+     * store running totals as hourly steps. Those rows reach two or more days past their file's day;
+     * a band's own day file never does, so only they are removed. Returns the number of rows removed.
+     */
+    suspend fun dropOldWearFitHours(zone: ZoneId = ZoneId.systemDefault()): Int {
+        val from = LocalDate.now(zone).minusDays(OLD_WEARFIT_DAYS)
+        var removed = 0
+        for (file in dao.bandHourFiles(from.atStartOfDay().toString())) {
+            // WearFit's own small per-watch ids (WearFitBand.fileId) are not day files.
+            if (file < MIN_DAY_FILE) continue
+            val start = Instant.ofEpochSecond(file).atZone(zone)
+            if (start.toLocalTime() != LocalTime.MIDNIGHT) continue
+            removed += dao.deleteBandHours(file, start.toLocalDate().plusDays(2).atStartOfDay().toString(), "9999")
+        }
+        return removed
+    }
 
     /**
      * Band steps per hour: the minute rows and the hourly table, the larger per hour (see
@@ -195,6 +238,9 @@ class StepRepository private constructor(private val context: Context) {
     companion object {
         const val COUNTER_PREFS = "counter"
         const val MINUTE_DAYS = 90L
+        private const val OLD_WEARFIT_DAYS = 60L
+        private const val MAX_EPOCH = 253_402_300_799L // 9999-12-31
+        private const val MIN_DAY_FILE = 1_000_000_000L // 2001-09-09
         private const val CSV_HEADER = "tarih,adim,su_ml,kilo_kg,uyku_dk"
         private const val KEY_COUNTER = "counter"
         private const val KEY_ELAPSED = "elapsed_ms"

@@ -13,6 +13,8 @@ object BandHealth {
     private val HEART = 30..220
     private val OXYGEN = 70..100
     private val STRESS = 1..100
+    private val SYSTOLIC = 70..250
+    private val DIASTOLIC = 40..150
     private const val MAX_BEFORE_DAYS = 30L
 
     suspend fun saveMinutes(context: Context, minutes: List<BandMinute>) {
@@ -20,7 +22,14 @@ object BandHealth {
             val heart = minute.heartRate.takeIf { it in HEART } ?: 0
             val spo2 = minute.spo2.takeIf { it in OXYGEN } ?: 0
             val stress = minute.stress.takeIf { it in STRESS } ?: 0
-            if (heart == 0 && spo2 == 0 && stress == 0) null else BandSample(minute.epochSeconds - minute.epochSeconds % 60L, heart, spo2, stress)
+            val pressure = minute.systolic in SYSTOLIC && minute.diastolic in DIASTOLIC && minute.diastolic < minute.systolic
+            val systolic = if (pressure) minute.systolic else 0
+            val diastolic = if (pressure) minute.diastolic else 0
+            if (heart == 0 && spo2 == 0 && stress == 0 && systolic == 0) {
+                null
+            } else {
+                BandSample(minute.epochSeconds - minute.epochSeconds % 60L, heart, spo2, stress, systolic, diastolic)
+            }
         })
         if (rows.isEmpty()) return
         val dao = dao(context)
@@ -35,6 +44,8 @@ object BandHealth {
                 list.lastOrNull { it.heart > 0 }?.heart ?: 0,
                 list.lastOrNull { it.spo2 > 0 }?.spo2 ?: 0,
                 list.lastOrNull { it.stress > 0 }?.stress ?: 0,
+                list.lastOrNull { it.systolic > 0 }?.systolic ?: 0,
+                list.lastOrNull { it.systolic > 0 }?.diastolic ?: 0,
             )
         }.sortedBy { it.minute }
 
@@ -115,6 +126,9 @@ object BandHealth {
         val stressDaily = current.mapValues { (_, rows) -> rows.map { it.stress.toLong() }.filter { it > 0L } }
             .filterValues { it.isNotEmpty() }
             .mapValues { HealthMath.average(it.value) ?: 0L }
+        val pressureDaily = current.mapValues { (_, rows) -> rows.filter { it.systolic > 0 } }
+            .filterValues { it.isNotEmpty() }
+            .mapValues { (_, rows) -> Pressure(HealthMath.average(rows.map { it.systolic.toLong() }) ?: 0L, HealthMath.average(rows.map { it.diastolic.toLong() }) ?: 0L) }
         val heartDaily = current.mapNotNull { (date, rows) ->
             val hearts = rows.map { it.heart.toLong() }.filter { it > 0L }
             if (hearts.isEmpty()) null else date to HeartSummary(restingByDay[date], hearts.min(), HealthMath.average(hearts) ?: 0L, hearts.max())
@@ -135,6 +149,7 @@ object BandHealth {
             oxygenAllowed = true,
             missingPermissions = false,
             heartDaily = heartDaily,
+            pressureDaily = pressureDaily,
         )
     }
 

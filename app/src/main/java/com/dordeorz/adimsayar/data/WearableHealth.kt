@@ -59,7 +59,11 @@ class BandPeriod(
     val missingPermissions: Boolean,
     /** Lowest, average and highest heart rate of each day; resting as in [resting]. */
     val heartDaily: Map<LocalDate, HeartSummary> = emptyMap(),
+    /** Average blood pressure of each day (WearFit watches). */
+    val pressureDaily: Map<LocalDate, Pressure> = emptyMap(),
 )
+
+class Pressure(val systolic: Long, val diastolic: Long)
 
 class OxygenSummary(val average: Double, val min: Double, val count: Int)
 
@@ -141,6 +145,7 @@ object WearableHealth {
             oxygenAllowed = true,
             missingPermissions = false,
             heartDaily = old.heartDaily + band.heartDaily,
+            pressureDaily = band.pressureDaily,
         )
     }
 

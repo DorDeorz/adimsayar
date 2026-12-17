@@ -1338,6 +1338,14 @@
     <string name="onboarding_permission_button">Разрешить</string>
     <string name="onboarding_next">Далее</string>
     <string name="onboarding_start">Начать</string>
+    <string-array name="release_notes_0_25_0">
+        <item>Экспериментально: часы WearFit Pro серии HK (например, HK10 Pro+) можно подключить напрямую. Ключ не нужен; с часов читаются шаги по часам и история пульса.</item>
+        <item>Экран подключения часов стал проще: сначала выберите часы, ключ запрашивается только когда нужен, а успешное «Подключить и проверить» включает часы</item>
+        <item>Можно сохранить несколько часов и переключаться между ними одним нажатием в «Мои часы»; ключи сохраняются</item>
+        <item>В дневном виде видно, какие шаги пришли с каких часов</item>
+        <item>С часов HK читаются кислород в крови и давление; на странице «Здоровье» новая карточка давления</item>
+        <item>Уведомления приложений и имя звонящего отправляются на часы HK</item>
+    </string-array>
     <string-array name="release_notes_0_24_0">
         <item>Шаги телефона и браслета теперь объединяются поминутно: пока браслет надет, считаются его шаги, когда снят — шаги телефона. На экране дня по часам видно, какие шаги пришли с браслета, а какие с телефона, и сколько времени браслет был надет</item>
     </string-array>
@@ -1404,4 +1412,27 @@
         <item>Блокировка (PIN, отпечаток или лицо) и простой вид (Настройки → Оформление и язык)</item>
         <item>Приветствие при новой установке: цель, рост и вес, разрешение</item>
     </string-array>
+    <string name="band_saved_title">Мои часы</string>
+    <string name="band_saved_empty">Часы ещё не добавлены. Добавьте новые ниже.</string>
+    <string name="band_saved_in_use">Используются</string>
+    <string name="band_saved_use">Использовать</string>
+    <string name="band_saved_forget">Убрать из списка</string>
+    <string name="band_add_new">Добавить часы</string>
+    <string name="band_add_help">1. Положите часы рядом с телефоном и включите их экран.\n2. Отключите разрешение «Устройства поблизости» у приложения часов (Mi Fitness, Zepp Life, WearFit Pro), иначе часы останутся подключены к нему.\n3. Нажмите поиск и выберите свои часы в списке.</string>
+    <string name="band_current_title">Текущие часы: %1$s</string>
+    <string name="band_needs_key">Этим часам нужен ключ. Используйте один из способов ниже, затем нажмите «Подключить и проверить».</string>
+    <string name="band_no_key_needed">Этим часам ключ не нужен. Просто нажмите «Подключить и проверить».</string>
+    <string name="band_key_ok">Ключ сохранён. Нажмите «Подключить и проверить».</string>
+    <string name="band_key_change">Сменить ключ</string>
+    <string name="band_connected_on">Подключено. Шаги теперь читаются с этих часов.</string>
+    <string name="band_manual_toggle">Дополнительно: ввести адрес вручную</string>
+    <string name="band_scan_needs_key">Нужен ключ</string>
+    <string name="band_scan_no_key">Ключ не нужен</string>
+    <string name="source_device_steps">%1$s: %2$s</string>
+    <string name="source_device_unknown">Прежние часы</string>
+    <string name="health_pressure_title">Давление</string>
+    <string name="health_pressure_value">%1$d/%2$d мм рт. ст.</string>
+    <string name="health_pressure_average">Среднее</string>
+    <string name="health_pressure_hint">Часы дают оценку и не заменяют тонометр</string>
+    <string name="band_notify_wearfit">На часы HK приходят уведомления и имя звонящего. Показываются только латинские буквы. Если WearFit Pro тоже отправляет уведомления, одно может прийти дважды.</string>
 </resources>

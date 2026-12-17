@@ -162,6 +162,7 @@ fun HealthScreen(state: MainUiState, actions: MainActions, onOpenSettings: () ->
                 item { RestingCard(data, daysValue) { open(HealthMetric.Resting, it) } }
                 item { OxygenCard(data) { open(HealthMetric.Oxygen, it) } }
                 if (data.stressDaily.isNotEmpty()) item { StressCard(data) { open(HealthMetric.Stress, it) } }
+                if (data.pressureDaily.keys.any { it in data.days }) item { PressureCard(data) }
                 item { ExerciseCard(data) { open(HealthMetric.Exercise, it) } }
                 if (data.activeKcal.values.any { it > 0L } || data.distanceKm != null) {
                     item { ActivityCard(data) { open(HealthMetric.Activity, it) } }
@@ -514,6 +515,34 @@ private fun OxygenCard(data: BandPeriod, onOpen: (LocalDate) -> Unit) {
             stringResource(R.string.health_oxygen_average),
             stringResource(R.string.health_percent, formatDecimal(oxygen.average)),
             stringResource(R.string.health_oxygen_hint, stringResource(R.string.health_percent, formatDecimal(oxygen.min)), oxygen.count),
+        )
+    }
+}
+
+@Composable
+private fun PressureCard(data: BandPeriod) {
+    val values = data.pressureDaily.filterKeys { it in data.days }
+    val latest = values.keys.maxOrNull() ?: return
+    var selectedText by rememberSaveable(latest.toString()) { mutableStateOf(latest.toString()) }
+    val selected = LocalDate.parse(selectedText).takeIf { it in values } ?: latest
+    MetricCard(stringResource(R.string.health_pressure_title)) {
+        val day = values.getValue(selected)
+        MetricHeadline(stringResource(R.string.health_pressure_value, day.systolic, day.diastolic), dayCaption(selected))
+        DailyBars(
+            days = data.days,
+            values = values.mapValues { it.value.systolic.toDouble() },
+            selected = selected,
+            onSelect = { selectedText = it.toString() },
+            color = MaterialTheme.colorScheme.error,
+            floor = values.values.minOf { it.systolic } - 10.0,
+            label = { it.toLong().toString() },
+        )
+        val systolic = HealthMath.average(values.values.map { it.systolic }) ?: 0L
+        val diastolic = HealthMath.average(values.values.map { it.diastolic }) ?: 0L
+        RecordRow(
+            stringResource(R.string.health_pressure_average),
+            stringResource(R.string.health_pressure_value, systolic, diastolic),
+            stringResource(R.string.health_pressure_hint),
         )
     }
 }

@@ -24,6 +24,7 @@ import com.dordeorz.adimsayar.band.XiaomiBand
 import com.dordeorz.adimsayar.data.BandLive
 import com.dordeorz.adimsayar.data.BandNotify
 import com.dordeorz.adimsayar.data.BandReplies
+import com.dordeorz.adimsayar.data.WearFitNotify
 
 /**
  * Forwards phone notifications, incoming calls and the playing track to the band, and carries out
@@ -69,7 +70,8 @@ class BandNotificationListener : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        if (!BandLive.connected) {
+        val wearFit = BandNotify.wearFitWanted(this)
+        if (!wearFit && !BandLive.connected) {
             // The connection may have stopped without anyone restarting it.
             BandLive.refresh(this)
             return
@@ -80,7 +82,7 @@ class BandNotificationListener : NotificationListenerService() {
             if (!BandNotify.reminders(this) || NotificationCompat.getChannelId(n) !in BandNotify.REMINDER_CHANNELS) return
         } else {
             if (n.category == Notification.CATEGORY_CALL) {
-                onCall(sbn)
+                onCall(sbn, wearFit)
                 return
             }
             if (!BandNotify.apps(this) || !BandNotify.allowed(this, sbn.packageName)) return
@@ -101,7 +103,11 @@ class BandNotificationListener : NotificationListenerService() {
             return
         }
         val id = previous?.id ?: nextId++
-        BandLive.notify(BandNotice(id, sbn.packageName, appName(sbn.packageName), title, body.take(MAX_BODY), sbn.postTime, sbn.key))
+        if (wearFit) {
+            WearFitNotify.notify(this, sbn.packageName, title, body)
+        } else {
+            BandLive.notify(BandNotice(id, sbn.packageName, appName(sbn.packageName), title, body.take(MAX_BODY), sbn.postTime, sbn.key))
+        }
         sent.remove(sbn.key)
         sent[sbn.key] = Sent(id, sbn.packageName, text)
         while (sent.size > MAX_TRACKED) sent.remove(sent.keys.first())
@@ -110,14 +116,14 @@ class BandNotificationListener : NotificationListenerService() {
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         if (sbn.key == callKey) {
             callKey = null
-            BandLive.endCall()
+            if (BandNotify.wearFitWanted(this)) WearFitNotify.endCall(this) else BandLive.endCall()
             return
         }
         val s = sent.remove(sbn.key) ?: return
         BandLive.dismiss(s.id, s.packageName, sbn.key)
     }
 
-    private fun onCall(sbn: StatusBarNotification) {
+    private fun onCall(sbn: StatusBarNotification, wearFit: Boolean) {
         if (!BandNotify.calls(this)) return
         val n = sbn.notification
         val ringing = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && n.extras.containsKey(Notification.EXTRA_CALL_TYPE)) {
@@ -130,11 +136,11 @@ class BandNotificationListener : NotificationListenerService() {
                 callKey = sbn.key
                 val name = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
                 val number = BandReplies.ringingNumber ?: n.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
-                BandLive.call(name, number)
+                if (wearFit) WearFitNotify.call(this, name.ifEmpty { number }) else BandLive.call(name, number)
             }
             !ringing && callKey == sbn.key -> {
                 callKey = null
-                BandLive.endCall()
+                if (wearFit) WearFitNotify.endCall(this) else BandLive.endCall()
             }
         }
     }

@@ -22,6 +22,8 @@ class DayDetail(
     val band: LongArray? = null,
     val phone: LongArray? = null,
     val wornMinutes: Int = 0,
+    /** The band's steps of the day by watch name, largest first; "" is a watch from before 0.25.0. */
+    val bandDevices: List<Pair<String, Long>> = emptyList(),
 )
 
 object XiaomiSteps {
