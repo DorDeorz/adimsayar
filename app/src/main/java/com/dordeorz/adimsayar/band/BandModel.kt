@@ -108,7 +108,7 @@ object BandModels {
         // The watch's calling part shows up as a second Bluetooth device named "… Call"; no data comes from it.
         BandModel(
             "WearFit Pro (HK)", BandShape.SquareWatch, BandLink.Ble, false,
-            Regex("^HK(?!.*\\bcall$).*", RegexOption.IGNORE_CASE), BandFamily.WearFit,
+            Regex("^HK(?!.*call$).*", RegexOption.IGNORE_CASE), BandFamily.WearFit,
         ),
     )
 

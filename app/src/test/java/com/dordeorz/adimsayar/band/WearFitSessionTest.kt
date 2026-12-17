@@ -161,6 +161,7 @@ class WearFitSessionTest {
     fun callingPartOfTheWatchIsNotListed() {
         assertEquals(BandFamily.WearFit, BandModels.find("HK10 PRO MAX+")?.family)
         assertNull(BandModels.find("HK10 PRO MAX+ Call"))
+        assertNull(BandModels.find("HKCall"))
     }
 
     @Test
@@ -174,5 +175,12 @@ class WearFitSessionTest {
         val range = s.stepRange()!!
         assertEquals(LocalDateTime.of(2026, 10, 24, 0, 0).atZone(zone).toEpochSecond(), range.first)
         assertEquals(LocalDateTime.of(2026, 10, 24, 11, 0).atZone(zone).toEpochSecond(), range.last + 1)
+    }
+
+    @Test
+    fun stepRangeIncludesTheHourCreditedBeforeALateFirstValue() {
+        val s = session()
+        s.onReport(steps(24, 10, 500))
+        assertEquals(LocalDateTime.of(2026, 10, 24, 9, 0).atZone(zone).toEpochSecond(), s.stepRange()!!.first)
     }
 }

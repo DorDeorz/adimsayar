@@ -98,7 +98,9 @@ class WearFitSession(private val zone: ZoneId = ZoneId.systemDefault(), private 
      * short or with heart samples only keeps the hours it did not read. Null when no step report came.
      */
     fun stepRange(): LongRange? {
-        val first = stepSamples.keys.firstOrNull() ?: return null
+        val firstSample = stepSamples.keys.firstOrNull() ?: return null
+        // A first value that is not at midnight is credited to the hour before it (see hours()).
+        val first = if (firstSample.hour == 0) firstSample else firstSample.minusHours(1)
         val last = (hours().keys + stepSamples.lastKey()).max()
         return first.atZone(zone).toEpochSecond() until last.plusHours(1).atZone(zone).toEpochSecond()
     }

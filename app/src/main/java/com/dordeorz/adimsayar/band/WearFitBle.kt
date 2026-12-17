@@ -140,7 +140,8 @@ class WearFitBand(
         summary = session.summary
         if (!heard) return BandResult.Timeout
         val minutes = session.minutes()
-        if (minutes.isNotEmpty()) {
+        // Zero-step reports still replace the hours they cover, so old values there go away.
+        if (minutes.isNotEmpty() || session.stepRange() != null) {
             store(BandFile(XiaomiFileId(FILE_ID, 0, 0, 0), minutes, hourlyOnly = true, replaceRange = session.stepRange()))
         }
         return BandResult.Ok
@@ -198,7 +199,7 @@ class WearFitBand(
         private val CHAR_CONTROL = UUID.fromString("6e400002-b5a3-f393-e0a9-e50e24dcca9e")
         private val CHAR_REPORT = UUID.fromString("6e400003-b5a3-f393-e0a9-e50e24dcca9e")
         private val CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
-        private const val TOTAL_TIMEOUT_MS = 90_000L
+        private const val TOTAL_TIMEOUT_MS = 180_000L
         private const val STEP_TIMEOUT_MS = 15_000L
         private const val IDLE_MS = 3_000L
         private const val SETTLE_MS = 600L

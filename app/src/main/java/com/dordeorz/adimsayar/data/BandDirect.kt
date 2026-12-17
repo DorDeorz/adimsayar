@@ -150,24 +150,23 @@ object BandDirect {
             val result: BandResult
             val summary: String
             if (model?.family == BandFamily.WearFit) {
-                if (!p.getBoolean(KEY_WEARFIT_CLEANED, false)) {
-                    // Earlier test builds read the watch's totals one hour off; read everything again.
-                    val repository = StepRepository.get(context)
-                    val removed = repository.dropOldWearFitHours() + repository.dropBandHours(WearFitBand.FILE_ID, 0L, Long.MAX_VALUE)
-                    if (removed > 0) remerge(context)
-                    p.edit {
-                        putBoolean(KEY_WEARFIT_CLEANED, true)
-                        remove(KEY_WEARFIT_SINCE)
-                    }
-                }
+                // Earlier test builds read the watch's totals one hour off: read the last week again, and once
+                // that worked, drop their leftover rows.
+                val cleaned = p.getBoolean(KEY_WEARFIT_CLEANED, false)
                 // The watch sends running day totals, so always read from the start of a day, and read
                 // yesterday again so its last hours are complete.
                 val today = LocalDate.now()
-                val since = p.getString(KEY_WEARFIT_SINCE, null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                val since = p.getString(KEY_WEARFIT_SINCE, null)?.takeIf { cleaned }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
                     ?: today.minusDays(HUAMI_FIRST_DAYS)
                 val band = WearFitBand(context, address, since.atStartOfDay())
                 result = band.sync(save)
-                if (result == BandResult.Ok) p.edit { putString(KEY_WEARFIT_SINCE, today.minusDays(1).toString()) }
+                if (result == BandResult.Ok) {
+                    if (!cleaned) {
+                        StepRepository.get(context).dropOldWearFitHours()
+                        p.edit { putBoolean(KEY_WEARFIT_CLEANED, true) }
+                    }
+                    p.edit { putString(KEY_WEARFIT_SINCE, today.minusDays(1).toString()) }
+                }
                 summary = band.summary
             } else if (secret == null) {
                 return record(context, source, BandResult.AuthFailed)
